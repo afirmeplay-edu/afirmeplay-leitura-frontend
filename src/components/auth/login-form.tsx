@@ -16,6 +16,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { LoginDecorations } from "@/components/auth/login-decorations";
+import criancasArt from "@/assets/criancas.png";
+
+const fieldClassName =
+  "h-12 rounded-xl border border-slate-200 bg-white pl-10 text-slate-700 shadow-none placeholder:text-slate-400 focus-visible:ring-[#7C3AED]/30";
 
 export function LoginForm() {
   const router = useRouter();
@@ -193,149 +198,164 @@ export function LoginForm() {
 
   if (!mounted) {
     return (
-      <div className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-gradient-to-b from-[#EAF2FF] to-[#B8D4FF]">
+      <div className="flex min-h-dvh items-center justify-center bg-gradient-to-br from-[#EAF3FF] via-[#F4F0FF] to-[#E9E0FF]">
         <Loader2 className="h-8 w-8 animate-spin text-[#1E3A8A]" />
       </div>
     );
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex min-h-screen flex-col bg-gradient-to-b from-[#EAF2FF] to-[#B8D4FF] lg:flex-row">
-      <section className="relative flex w-full items-center justify-center overflow-hidden p-8 lg:w-1/2 lg:p-12">
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute left-16 top-16 h-64 w-64 rounded-full bg-blue-100 blur-3xl" />
-          <div className="absolute bottom-16 right-16 h-72 w-72 rounded-full bg-cyan-200 blur-3xl" />
-        </div>
-        <div className="relative z-10 text-center">
-          <Image
-            src="/Afirme-edu-logo.png"
-            alt="Afirme Educacional"
-            width={688}
-            height={363}
-            style={{ width: 560, height: "auto" }}
-            className="mx-auto max-w-full object-contain"
-            unoptimized
-            priority
-          />
-          <p className="mt-5 text-lg font-medium text-[#1E3A8A]">APRENDIZAGEM E RESULTADO</p>
-        </div>
-      </section>
+    <div className="relative min-h-dvh overflow-x-hidden overflow-y-auto bg-gradient-to-br from-[#EAF3FF] via-[#F4F0FF] to-[#E9E0FF]">
+      <LoginDecorations />
 
-      <section className="flex w-full items-center justify-center p-6 lg:w-1/2 lg:p-12">
-        <div className="w-full max-w-md rounded-2xl border border-blue-200/20 bg-gradient-to-br from-[#11306B] to-[#0B2A63] p-8 shadow-2xl">
-          <div className="mb-6 space-y-2 text-center">
-            <h1 className="text-3xl font-bold text-white">Bem-vindo</h1>
-            <p className="text-sm text-blue-100">Plataforma Afirme Educacional</p>
-          </div>
+      <div className="relative z-10 flex min-h-dvh flex-col">
+        <main className="flex flex-1 flex-col lg:flex-row">
+          <section className="relative hidden w-[55%] items-center justify-center px-8 py-10 lg:flex xl:px-12">
+            <h1 className="sr-only">Ler é descobrir novos mundos.</h1>
+            <Image
+              src={criancasArt}
+              alt="Ler é descobrir novos mundos. Duas crianças lendo um livro."
+              className="h-auto max-h-[min(78vh,640px)] w-full max-w-[720px] object-contain"
+              priority
+            />
+          </section>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label className="text-xs uppercase tracking-wider text-blue-100">Município</Label>
-              <div className="relative">
-                <MapPin className="pointer-events-none absolute left-3 top-3.5 z-10 h-4 w-4 text-blue-200" />
-                <Select
-                  value={selectedSlug || undefined}
-                  onValueChange={handleSlugChange}
-                  disabled={loadingCities || loading || cities.length === 0}
-                >
-                  <SelectTrigger className="h-12 border-none bg-blue-950/60 pl-10 text-white">
-                    <SelectValue
-                      placeholder={
-                        loadingCities
-                          ? "Carregando..."
-                          : citiesError
-                            ? "Indisponível"
-                            : "Selecione o município"
-                      }
-                    />
-                  </SelectTrigger>
-                  <SelectContent className="z-[100]">
-                    {cities.map((city) => (
-                      <SelectItem key={city.id} value={city.slug}>
-                        {city.state ? `${city.name} / ${city.state}` : city.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+          <section className="flex w-full min-w-0 flex-1 flex-col items-center px-4 py-6 sm:px-6 lg:w-[45%] lg:px-10 lg:py-8">
+            <div className="my-auto w-full max-w-[420px]">
+              <div className="rounded-[28px] bg-white px-6 py-7 shadow-[0_18px_50px_rgba(91,70,160,0.12)] sm:px-8 sm:py-8">
+                <div className="mb-5 flex justify-center">
+                  <Image
+                    src="/AFIRME-LER-LOGO.png"
+                    alt="Afirme Ler"
+                    width={883}
+                    height={410}
+                    className="h-auto w-[min(100%,11.5rem)] object-contain sm:w-[13rem]"
+                    unoptimized
+                    priority
+                  />
+                </div>
+
+                <div className="mb-6 space-y-1 text-center">
+                  <h2 className="text-[1.75rem] font-extrabold leading-tight text-[#1E3A8A]">Boas-vindas!</h2>
+                  <p className="text-sm text-slate-500">Acesse sua conta para continuar.</p>
+                </div>
+
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label className="text-sm font-semibold text-[#1E3A8A]">Município</Label>
+                    <div className="relative">
+                      <MapPin className="pointer-events-none absolute left-3 top-3.5 z-10 h-4 w-4 text-slate-400" />
+                      <Select
+                        value={selectedSlug || undefined}
+                        onValueChange={handleSlugChange}
+                        disabled={loadingCities || loading || cities.length === 0}
+                      >
+                        <SelectTrigger className={`${fieldClassName} text-left`}>
+                          <SelectValue
+                            placeholder={
+                              loadingCities
+                                ? "Carregando..."
+                                : citiesError
+                                  ? "Indisponível"
+                                  : "Escolha o município"
+                            }
+                          />
+                        </SelectTrigger>
+                        <SelectContent className="z-[100]">
+                          {cities.map((city) => (
+                            <SelectItem key={city.id} value={city.slug}>
+                              {city.state ? `${city.name} / ${city.state}` : city.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    {citiesError ? <p className="text-xs text-red-600">{citiesError}</p> : null}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-sm font-semibold text-[#1E3A8A]">Usuário ou e-mail</Label>
+                    <div className="relative">
+                      <User className="pointer-events-none absolute left-3 top-3.5 z-10 h-4 w-4 text-slate-400" />
+                      <Input
+                        value={registration}
+                        onChange={(e) => handleRegistrationChange(e.target.value)}
+                        className={fieldClassName}
+                        placeholder="Seu usuário ou e-mail"
+                        disabled={loading}
+                        autoComplete="username"
+                      />
+                    </div>
+                    <p className="text-xs text-slate-400">O final @afirmeplay.com.br é opcional.</p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-sm font-semibold text-[#1E3A8A]">Senha</Label>
+                    <div className="relative">
+                      <Lock className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-slate-400" />
+                      <Input
+                        type={showPassword ? "text" : "password"}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className={`${fieldClassName} pr-10`}
+                        placeholder="Digite sua senha"
+                        disabled={loading}
+                      />
+                      <button
+                        type="button"
+                        className="absolute right-3 top-3 text-slate-400 hover:text-slate-600"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                      >
+                        {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        checked={remember}
+                        onCheckedChange={(checked) => setRemember(checked === true)}
+                        id="remember"
+                        className="border-slate-300 data-[state=checked]:border-[#7C3AED] data-[state=checked]:bg-[#7C3AED]"
+                      />
+                      <Label htmlFor="remember" className="text-sm font-medium text-slate-600">
+                        Lembrar-me
+                      </Label>
+                    </div>
+                    <Link href="/recuperar-senha" className="text-sm font-semibold text-[#7C3AED] hover:underline">
+                      Esqueci minha senha
+                    </Link>
+                  </div>
+
+                  <Button
+                    className="h-12 w-full rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] text-base font-bold text-white hover:opacity-95"
+                    disabled={loading || loadingCities}
+                  >
+                    {loading ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Entrando...
+                      </>
+                    ) : (
+                      "Entrar"
+                    )}
+                  </Button>
+                </form>
               </div>
-              {citiesError ? (
-                <p className="text-xs text-red-300">{citiesError}</p>
-              ) : null}
-            </div>
 
-            <div className="space-y-2">
-              <Label className="text-xs uppercase tracking-wider text-blue-100">Usuário</Label>
-              <div className="relative">
-                <User className="pointer-events-none absolute left-3 top-3.5 z-10 h-4 w-4 text-blue-200" />
-                <Input
-                  value={registration}
-                  onChange={(e) => handleRegistrationChange(e.target.value)}
-                  className="h-12 border-none bg-blue-950/60 pl-10 text-white placeholder:text-blue-200/60"
-                  placeholder="usuário ou e-mail"
-                  disabled={loading}
-                  autoComplete="username"
-                />
-              </div>
-              <p className="text-xs text-blue-200/70">
-                Use o e-mail completo ou apenas o usuário (@afirmeplay.com.br).
+              <p className="mt-5 text-center text-sm font-extrabold uppercase tracking-[0.18em] text-[#1E3A8A]">
+                JESUS CRISTO É O SENHOR
               </p>
             </div>
+          </section>
+        </main>
 
-            <div className="space-y-2">
-              <Label className="text-xs uppercase tracking-wider text-blue-100">Senha</Label>
-              <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-blue-200" />
-                <Input
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="h-12 border-none bg-blue-950/60 pl-10 pr-10 text-white placeholder:text-blue-200/60"
-                  placeholder="Digite sua senha"
-                  disabled={loading}
-                />
-                <button
-                  type="button"
-                  className="absolute right-3 top-3 text-blue-200 hover:text-blue-100"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                >
-                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                </button>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between pt-1">
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  checked={remember}
-                  onCheckedChange={(checked) => setRemember(checked === true)}
-                  id="remember"
-                  className="border-blue-200 data-[state=checked]:bg-blue-500"
-                />
-                <Label htmlFor="remember" className="text-sm text-blue-100">
-                  Lembrar-me
-                </Label>
-              </div>
-              <Link href="/recuperar-senha" className="text-sm text-blue-200 hover:text-white hover:underline">
-                Esqueci minha senha
-              </Link>
-            </div>
-
-            <Button
-              className="h-12 w-full bg-gradient-to-r from-blue-600 to-blue-500 text-white hover:opacity-95"
-              disabled={loading || loadingCities}
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Entrando...
-                </>
-              ) : (
-                "Entrar"
-              )}
-            </Button>
-          </form>
-        </div>
-      </section>
+        <footer className="relative z-10 px-4 pb-5 pt-1 text-center text-sm text-slate-500">
+          © 2026 Afirme Educacional
+        </footer>
+      </div>
     </div>
   );
 }

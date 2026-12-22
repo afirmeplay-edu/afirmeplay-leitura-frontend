@@ -6,7 +6,7 @@ import { Loader2 } from "lucide-react";
 const LoginForm = dynamic(() => import("@/components/auth/login-form").then((mod) => mod.LoginForm), {
   ssr: false,
   loading: () => (
-    <div className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-gradient-to-b from-[#EAF2FF] to-[#B8D4FF]">
+    <div className="flex min-h-dvh items-center justify-center bg-gradient-to-br from-[#EAF3FF] via-[#F4F0FF] to-[#E9E0FF]">
       <Loader2 className="h-8 w-8 animate-spin text-[#1E3A8A]" />
     </div>
   ),
