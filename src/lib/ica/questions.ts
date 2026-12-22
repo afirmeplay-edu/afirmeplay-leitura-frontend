@@ -145,6 +145,12 @@ export function questionStatement(question: Pick<BankQuestion, "text" | "formatt
   return question.text?.trim() || htmlToPlainText(question.formattedText);
 }
 
+/** Enunciado com `<img>` ou alternativa com imagem já salva. */
+export function questionHasImage(question: Pick<BankQuestion, "formattedText" | "options" | "alternatives">) {
+  if (/<img\b/i.test(question.formattedText ?? "")) return true;
+  return questionOptions(question).some((option) => Boolean(option.image?.imageUrl || option.image?.id));
+}
+
 export function questionOptions(question: Pick<BankQuestion, "options" | "alternatives">) {
   return question.options?.length ? question.options : (question.alternatives ?? []);
 }
