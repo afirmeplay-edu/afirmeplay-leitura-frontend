@@ -6,5 +6,7 @@ const nunito = Nunito({
 });
 
 export default function LoginLayout({ children }: { children: React.ReactNode }) {
-  return <div className={`${nunito.className} min-h-dvh`}>{children}</div>;
+  return (
+    <div className={`${nunito.className} login-layout h-dvh max-h-dvh overflow-hidden`}>{children}</div>
+  );
 }
