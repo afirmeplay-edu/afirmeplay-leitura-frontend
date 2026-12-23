@@ -104,6 +104,7 @@ export function QuestionForm({ mode, question, initialType, onSaved }: QuestionF
   const [draft, setDraft] = useState<QuestionDraft>(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [saving, setSaving] = useState(false);
+  const [processingImages, setProcessingImages] = useState(0);
   const [describing, setDescribing] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [skills, setSkills] = useState<CatalogSkill[]>([]);
@@ -195,8 +196,16 @@ export function QuestionForm({ mode, question, initialType, onSaved }: QuestionF
     target?.focus({ preventScroll: true });
   }
 
+  function trackImageProcessing(processing: boolean) {
+    setProcessingImages((count) => Math.max(0, count + (processing ? 1 : -1)));
+  }
+
   async function submit() {
     if (saving) return;
+    if (processingImages > 0) {
+      toast.error("Aguarde o processamento da imagem.");
+      return;
+    }
     const validation = validateQuestionDraft(draft);
     if (validation.length) {
       const next: FieldErrors = {};
@@ -347,7 +356,7 @@ export function QuestionForm({ mode, question, initialType, onSaved }: QuestionF
   }, [errors]);
 
   const isCreate = mode === "create";
-  const busy = saving || describing;
+  const busy = saving || describing || processingImages > 0;
   const imageDictation = draft.type === "dictation" && draft.stimulus === "image";
   const hasUnsavedImage = draft.statementImages.some((src) => isDataImageUrl(src));
 
@@ -364,7 +373,7 @@ export function QuestionForm({ mode, question, initialType, onSaved }: QuestionF
         onFormKeyDown={handleKeyDown}
         submitLabel={isCreate ? "Criar questão" : "Salvar alterações"}
         submitting={saving}
-        submitDisabled={!isCreate && !dirty}
+        submitDisabled={(!isCreate && !dirty) || processingImages > 0}
         bare
         notice={
           question ? (
@@ -478,6 +487,7 @@ export function QuestionForm({ mode, question, initialType, onSaved }: QuestionF
                 disabled={busy}
                 maxImages={MAX_STATEMENT_IMAGES}
                 onImageError={(message) => toast.error(message)}
+                onProcessingChange={trackImageProcessing}
               />
               <FieldError message={errors.text} />
             </div>
@@ -669,6 +679,7 @@ export function QuestionForm({ mode, question, initialType, onSaved }: QuestionF
               optionErrors={optionErrors}
               groupError={errors.options}
               dictatedOptions={draft.dictation.options}
+              onProcessingChange={trackImageProcessing}
               onToggleDictation={(letter) =>
                 patch({
                   dictation: {

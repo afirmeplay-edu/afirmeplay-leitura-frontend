@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ChevronLeft, ChevronRight, Eye, FileInput, FilePlus2, Library, Pencil, RefreshCw, SearchX } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, FileInput, FilePlus2, ImageIcon, Library, Pencil, RefreshCw, SearchX } from "lucide-react";
 import { toast } from "sonner";
 import { listBankQuestions } from "@/lib/api/afirme-reading/questions";
 import type { BankQuestion, BankQuestionOrigin, BankQuestionPagination } from "@/lib/api/afirme-reading/types";
@@ -15,6 +15,7 @@ import {
   formatQuestionValue,
   isBankQuestionType,
   questionAnswerSummary,
+  questionHasImage,
   questionStatement,
   readOnlyReason,
 } from "@/lib/ica/questions";
@@ -185,6 +186,12 @@ function QuestionsList() {
           <div className="space-y-1">
             {name ? <p className="text-sm font-semibold leading-tight">{name}</p> : null}
             <ExpandableStatement text={statement} />
+            {questionHasImage(question) ? (
+              <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                <ImageIcon className="h-3 w-3" aria-hidden />
+                Com imagem
+              </span>
+            ) : null}
             <Link
               href={ROUTES.ica.questoes.detalhe(question.id)}
               className="text-xs font-medium text-brand-highlight hover:underline"
