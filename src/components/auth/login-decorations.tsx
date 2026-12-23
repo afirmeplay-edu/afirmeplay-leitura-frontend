@@ -32,7 +32,7 @@ export function LoginDecorations() {
         <path d="M8 0 9.8 6.2 16 8 9.8 9.8 8 16 6.2 9.8 0 8 6.2 6.2 8 0Z" />
       </svg>
 
-      <div className="absolute left-[8%] top-[34%] hidden grid-cols-4 gap-1.5 opacity-40 lg:grid">
+      <div className="absolute left-[8%] top-[34%] hidden grid-cols-4 gap-1.5 opacity-40 lg:grid [@media(max-height:420px)]:hidden">
         {Array.from({ length: 12 }).map((_, index) => (
           <span key={index} className="h-1 w-1 rounded-full bg-[#93C5FD]" />
         ))}
@@ -43,7 +43,11 @@ export function LoginDecorations() {
         ))}
       </div>
 
-      <svg className="absolute bottom-0 left-0 h-28 w-full sm:h-36" viewBox="0 0 1440 180" preserveAspectRatio="none">
+      <svg
+        className="absolute bottom-0 left-0 h-[clamp(2.5rem,12dvh,7rem)] w-full"
+        viewBox="0 0 1440 180"
+        preserveAspectRatio="none"
+      >
         <path
           fill="rgba(255,255,255,0.42)"
           d="M0 78c180 52 360-28 540 8 180 36 360-40 540-8 120 22 240 18 360-10v112H0V78Z"
