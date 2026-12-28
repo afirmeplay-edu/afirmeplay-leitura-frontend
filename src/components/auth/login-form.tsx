@@ -227,7 +227,7 @@ export function LoginForm() {
                 <div className="login-logo-wrap">
                   <Image
                     src={logoAfirmeAlfa}
-                    alt="Afirme Alfa"
+                    alt="Afirme Alfabetização"
                     className="login-logo"
                     priority
                   />

@@ -124,7 +124,7 @@ body:has(.login-layout) {
   --gap: clamp(0.3rem, 1.1dvh, 0.8rem);
   --field: clamp(2rem, 5.6dvh, 2.75rem);
   --card-pad-y: clamp(0.55rem, 1.9dvh, 1.5rem);
-  --logo: clamp(1.45rem, 6dvh, 3.1rem);
+  --logo: clamp(1.85rem, 7.4dvh, 3.7rem);
   --title: clamp(1.15rem, 3.4dvh, 1.65rem);
 
   position: relative;

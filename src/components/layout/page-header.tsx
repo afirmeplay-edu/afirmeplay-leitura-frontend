@@ -17,7 +17,7 @@ export function PageHeader({
   description,
   icon: Icon,
   eyebrow,
-  brand = "Afirme Educacional · Leitura",
+  brand = "Afirme Alfabetização · Leitura",
   className,
   children,
 }: PageHeaderProps) {

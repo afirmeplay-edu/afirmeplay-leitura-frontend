@@ -8,7 +8,7 @@ const QUESTION_SAVE_COPY: Array<{ test: (message: string, status: number | null)
   },
   {
     test: (message) => /plano insuficiente|não tem acesso a esta funcionalidade|afirme_reading/i.test(message),
-    message: "Este município não tem o Afirme Educacional (leitura) liberado.",
+    message: "Este município não tem o Afirme Alfabetização (leitura) liberado.",
   },
   {
     test: (message) => /contexto de município|identificar o município/i.test(message),
