@@ -9,6 +9,13 @@ export const ROUTES = {
   app: "/app",
   login: "/login",
   perfil: "/app/perfil",
+  /** Rotas neutras: reúnem Fluência e ICA e mantêm o sistema ativo. */
+  relatoriosInstitucionais: {
+    root: "/app/relatorios-institucionais",
+    turma: "/app/relatorios-institucionais/turma",
+    escolar: "/app/relatorios-institucionais/escolar",
+    ranking: "/app/relatorios-institucionais/ranking",
+  },
   leitura: {
     home: LEITURA,
     fluencia: {

@@ -34,6 +34,13 @@ export function canCorrectAnswerSheets(role: string | null | undefined) {
   return ANSWER_SHEET_CORRECTION_ROLES.includes(normalizeRole(role) as UserRole);
 }
 
+/** /afirme-reading/relatorios. O aplicador recebe 403. */
+export const RELATORIOS_ROLES: UserRole[] = ["admin", "tecadm", "diretor", "coordenador", "professor"];
+
+export function canViewRelatorios(role: string | null | undefined) {
+  return RELATORIOS_ROLES.includes(normalizeRole(role) as UserRole);
+}
+
 export function getRoleLabel(role: string | null | undefined) {
   const normalized = normalizeRole(role);
   return ROLE_LABELS[normalized as UserRole] ?? (role?.trim() || "Usuário");
