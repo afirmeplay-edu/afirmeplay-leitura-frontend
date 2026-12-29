@@ -131,6 +131,13 @@ export type {
   AcertosNiveisQuery,
   AcertosNiveisRelatorio,
 } from "@/lib/api/afirme-reading/acertos-niveis";
+export {
+  getRelatoriosFiltros,
+  getRelatorioTurma,
+  getRelatorioEscolar,
+  getRelatorioRanking,
+} from "@/lib/api/afirme-reading/relatorios";
+export type * from "@/lib/api/afirme-reading/relatorios-types";
 export type {
   WordList,
   WordListKind,

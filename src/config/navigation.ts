@@ -3,6 +3,7 @@ import {
   BookOpen,
   ClipboardCheck,
   ClipboardList,
+  FileBarChart,
   Gauge,
   Home,
   Layers,
@@ -11,7 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { ROUTES, SYSTEM_HOME, type AppSystem } from "@/config/routes";
-import { ICA_WRITE_ROLES } from "@/lib/auth/roles";
+import { ICA_WRITE_ROLES, RELATORIOS_ROLES } from "@/lib/auth/roles";
 
 export { getSystemFromPathname } from "@/config/routes";
 
@@ -54,6 +55,21 @@ export interface DashboardShortcut {
 
 const L = ROUTES.leitura;
 const I = ROUTES.ica;
+const R = ROUTES.relatoriosInstitucionais;
+const REPORT_ROLES = [...RELATORIOS_ROLES];
+
+const RELATORIOS_INSTITUCIONAIS: NavLink = {
+  href: R.root,
+  label: "Relatórios institucionais",
+  description: "Turma, escolar e ranking de Fluência e ICA",
+  icon: FileBarChart,
+  roles: REPORT_ROLES,
+  children: [
+    { href: R.turma, label: "Relatório por turma", roles: REPORT_ROLES },
+    { href: R.escolar, label: "Relatório escolar", roles: REPORT_ROLES },
+    { href: R.ranking, label: "Relatório de ranking", roles: REPORT_ROLES },
+  ],
+};
 
 export const NAV_LEITURA: NavCategory[] = [
   {
@@ -120,6 +136,7 @@ export const NAV_LEITURA: NavCategory[] = [
           { href: L.avaliacoes.root, label: "Avaliações aplicadas" },
         ],
       },
+      RELATORIOS_INSTITUCIONAIS,
     ],
   },
 ];
@@ -184,6 +201,10 @@ export const NAV_ICA: NavCategory[] = [
         ],
       },
     ],
+  },
+  {
+    label: "Relatórios",
+    items: [RELATORIOS_INSTITUCIONAIS],
   },
 ];
 
