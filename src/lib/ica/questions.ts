@@ -27,7 +27,7 @@ export const QUESTION_TYPE_HINT: Record<BankQuestionType, string> = {
 /** Limite do contrato para `dictatedWord`. */
 export const DICTATED_WORD_MAX_LENGTH = 40;
 
-/** Aliases que o backend aceita (sem diferenciar maiúsculas); o resto não é tipo do Afirme Ler. */
+/** Aliases que o backend aceita (sem diferenciar maiúsculas); o resto não é tipo do Afirme Alfabetização. */
 const TYPE_ALIASES: Record<string, BankQuestionType> = {
   multiplechoice: "multipleChoice",
   multiple_choice: "multipleChoice",
@@ -95,7 +95,7 @@ export const QUESTION_DIFFICULTIES: BankQuestionDifficulty[] = [
 ];
 
 export const QUESTION_ORIGIN_LABEL: Record<BankQuestionOrigin, string> = {
-  afirme_ler: "Educacional",
+  afirme_ler: "Alfabetização",
   afirme_play: "Não editável",
 };
 
@@ -156,7 +156,7 @@ export function questionOptions(question: Pick<BankQuestion, "options" | "altern
 }
 
 /**
- * Gabarito por posição quando `correct_answer` é uma letra (sempre, no Afirme Ler). O `isCorrect` da resposta
+ * Gabarito por posição quando `correct_answer` é uma letra (sempre, no Afirme Alfabetização). O `isCorrect` da resposta
  * não é confiável sozinho: o formatter do backend também marca alternativas cujo texto é igual ao gabarito.
  */
 export function questionCorrectFlags(

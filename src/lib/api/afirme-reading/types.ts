@@ -619,7 +619,7 @@ export interface StudentApplicationResult {
 /** Banco de questões do ICA — `/afirme-reading/questions` (CONTRATO_QUESTOES.md). */
 export type BankQuestionOrigin = "afirme_ler" | "afirme_play";
 
-/** Tipos aceitos pelo Afirme Ler: múltipla escolha, ditado e produção escrita (sem gabarito). */
+/** Tipos aceitos pelo Afirme Alfabetização: múltipla escolha, ditado e produção escrita (sem gabarito). */
 export type BankQuestionType = "multipleChoice" | "dictation" | "text_production";
 
 /** Ditado por palavra falada (`word`, padrão) ou por figura (`image`). */

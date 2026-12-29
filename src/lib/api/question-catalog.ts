@@ -6,7 +6,7 @@ import type { EducationStage, Grade } from "@/lib/api/afirme-reading/types";
 /**
  * Catálogos do formulário de questões do ICA.
  * Disciplinas e habilidades vêm de rotas compartilhadas com o Afirme Play (`/subjects`, `/skills/...`),
- * não de `/afirme-reading`. Se o Afirme Ler ganhar rotas próprias, troque só a implementação daqui.
+ * não de `/afirme-reading`. Se o Afirme Alfabetização ganhar rotas próprias, troque só a implementação daqui.
  */
 export interface CatalogSubject {
   id: string;

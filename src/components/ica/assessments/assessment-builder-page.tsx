@@ -508,7 +508,7 @@ function AssessmentBuilder({ id }: { id?: string }) {
     } catch (err) {
       const normalized = normalizeApiError(err, "Não foi possível salvar a avaliação.");
       const message = /plano insuficiente|não tem acesso/i.test(normalized.message)
-        ? "Este município não tem o Afirme Educacional (leitura) liberado."
+        ? "Este município não tem o Afirme Alfabetização (leitura) liberado."
         : /identificar o município|contexto de município/i.test(normalized.message)
           ? "Selecione o município antes de salvar a avaliação."
           : /erro interno|não foi possível concluir no servidor/i.test(normalized.message)
