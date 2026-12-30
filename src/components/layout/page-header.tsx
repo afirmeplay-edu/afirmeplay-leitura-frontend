@@ -17,13 +17,15 @@ export function PageHeader({
   description,
   icon: Icon,
   eyebrow,
-  brand = "Afirme Alfabetização · Leitura",
+  brand,
   className,
   children,
 }: PageHeaderProps) {
   return (
     <header className={cn("space-y-2", className)}>
-      <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-brand-highlight">{brand}</p>
+      {brand ? (
+        <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-brand-highlight">{brand}</p>
+      ) : null}
       {eyebrow ? (
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{eyebrow}</p>
       ) : null}

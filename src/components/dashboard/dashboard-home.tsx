@@ -7,6 +7,7 @@ import {
   BookOpen,
   Gauge,
   Info,
+  LayoutDashboard,
 } from "lucide-react";
 import axios from "axios";
 import { toast } from "sonner";
@@ -24,15 +25,16 @@ import {
   type RelatorioResultados,
 } from "@/lib/relatorios-fluencia/types";
 import { AdminCityPicker } from "@/components/auth/admin-city-picker";
-import { DashboardHero } from "@/components/dashboard/dashboard-hero";
 import { DashboardPanorama } from "@/components/dashboard/dashboard-panorama";
 import { ShortcutTile } from "@/components/dashboard/shortcut-tile";
+import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/shared/page-shell";
 import { PerfilLeitorBadge } from "@/components/shared/perfil-leitor-badge";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatCard } from "@/components/shared/stat-card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuthStore } from "@/stores/auth-store";
 
 function hasCityContext() {
   return Boolean(getSelectedCityId() || getSelectedCitySlug());
@@ -72,6 +74,7 @@ function ppmTrend(atual: number | undefined, anterior: number | null | undefined
 }
 
 export function DashboardHome() {
+  const userName = useAuthStore((state) => state.user?.name);
   const [cityReady, setCityReady] = useState(false);
   const [cityKey, setCityKey] = useState("none");
   const [loading, setLoading] = useState(false);
@@ -146,9 +149,13 @@ export function DashboardHome() {
 
   return (
     <PageShell>
-      <AdminCityPicker onCityReadyChange={handleCityReadyChange} />
+      <PageHeader
+        title="Painel Geral"
+        description={userName ? `Bem-vindo, ${userName}` : "Bem-vindo"}
+        icon={LayoutDashboard}
+      />
 
-      <DashboardHero distribuicao={ind?.distribuicao} />
+      <AdminCityPicker onCityReadyChange={handleCityReadyChange} />
 
       {!canLoad ? (
         <p className="text-sm text-muted-foreground">
@@ -174,7 +181,6 @@ export function DashboardHome() {
             label="IFL da rede"
             value={ind ? formatDecimal(ind.ifl) : "—"}
             icon={BarChart3}
-            trend="Índice de fluência leitora (0 a 10)"
           />
           <StatCard
             variant="metric"
@@ -230,7 +236,7 @@ export function DashboardHome() {
           <DashboardPanorama relatorio={relatorio} />
 
           {topAlertas.length ? (
-            <SectionCard title="Alertas pedagógicos" description="Sinais do recorte atual" icon={AlertTriangle}>
+            <SectionCard title="Alertas pedagógicos" icon={AlertTriangle}>
               <div className="space-y-2">
                 {topAlertas.map((alerta) => (
                   <Alert

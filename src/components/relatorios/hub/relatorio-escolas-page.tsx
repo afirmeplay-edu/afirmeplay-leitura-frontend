@@ -9,11 +9,7 @@ import { formatDecimal, formatPct } from "@/lib/relatorios-fluencia/format";
 
 export function RelatorioEscolasPage() {
   return (
-    <RelatorioShell
-      title="Escolas e turmas"
-      description="Comparativo por escola e por turma no recorte — participação, IFL e fluentes."
-      icon={Building2}
-    >
+    <RelatorioShell title="Escolas e turmas" icon={Building2}>
       <EscolasContent />
     </RelatorioShell>
   );

@@ -54,7 +54,6 @@ export function RelatorioTurmaPage() {
   return (
     <RelatorioInstitucionalShell
       title="Relatório por turma"
-      description="Indicadores por turma, agrupados por escola, em Fluência ou ICA."
       icon={Users2}
     >
       {(filtros) => <RelatorioTurmaConteudo state={filtros} />}

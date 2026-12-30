@@ -7,7 +7,6 @@ export default function Page() {
   return (
     <RelatorioInstitucionalShell
       title="Relatório de ranking"
-      description="Ranking de escolas, turmas e alunos em Fluência ou ICA."
       icon={Trophy}
       emConstrucao
     />

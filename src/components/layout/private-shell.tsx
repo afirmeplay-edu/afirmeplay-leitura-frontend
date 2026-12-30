@@ -43,47 +43,68 @@ export function PrivateShell({ children }: { children: ReactNode }) {
   }, [isMobileMenuOpen]);
 
   return (
-    <div data-system={system} className="flex h-[100dvh] min-h-[100dvh] flex-col bg-app-canvas">
-      <AppHeader
-        system={system}
-        isMobile={isMobile}
-        isMenuOpen={isMobileMenuOpen}
-        onToggleMenu={() => setIsMobileMenuOpen((v) => !v)}
-      />
-
-      <div className="relative flex min-h-0 flex-1">
-        {isMobile && isMobileMenuOpen && (
-          <button
-            type="button"
-            aria-label="Fechar menu"
-            className={cn("fixed inset-x-0 bottom-0 z-[65] bg-black/30 backdrop-blur-sm md:hidden", HEADER_OFFSET)}
-            onClick={() => setIsMobileMenuOpen(false)}
-          />
-        )}
-
+    <div data-system={system} className="flex h-[100dvh] min-h-[100dvh] flex-col bg-app-canvas md:flex-row">
+      {!isMobile ? (
         <div
           className={cn(
-            "fixed bottom-0 left-0 z-[70] md:static md:z-auto md:h-full md:shrink-0",
-            HEADER_OFFSET,
-            "transition-[transform,width] duration-300 ease-out md:translate-x-0",
-            isMobile && !isMobileMenuOpen && "-translate-x-full",
-            !isMobile && (isSidebarCollapsed ? "md:w-16" : "md:w-64 lg:w-72")
+            "h-full shrink-0 transition-[width] duration-300",
+            isSidebarCollapsed ? "w-16" : "w-64 lg:w-72"
           )}
         >
           <Suspense fallback={<div className="h-full w-full bg-white" />}>
             <Sidebar
               categories={navCategories}
               system={system}
-              onNavigate={() => setIsMobileMenuOpen(false)}
-              isMobile={isMobile}
+              isMobile={false}
               onCollapsedChange={setIsSidebarCollapsed}
             />
           </Suspense>
         </div>
+      ) : null}
 
-        <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-10 pt-4 md:p-6">
-          <div className="mx-auto min-w-0 max-w-7xl">{children}</div>
-        </main>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <AppHeader
+          system={system}
+          isMobile={isMobile}
+          isMenuOpen={isMobileMenuOpen}
+          onToggleMenu={() => setIsMobileMenuOpen((v) => !v)}
+        />
+
+        <div className="relative flex min-h-0 flex-1">
+          {isMobile && isMobileMenuOpen && (
+            <button
+              type="button"
+              aria-label="Fechar menu"
+              className={cn("fixed inset-x-0 bottom-0 z-[65] bg-black/30 backdrop-blur-sm md:hidden", HEADER_OFFSET)}
+              onClick={() => setIsMobileMenuOpen(false)}
+            />
+          )}
+
+          {isMobile ? (
+            <div
+              className={cn(
+                "fixed bottom-0 left-0 z-[70]",
+                HEADER_OFFSET,
+                "transition-transform duration-300 ease-out",
+                !isMobileMenuOpen && "-translate-x-full"
+              )}
+            >
+              <Suspense fallback={<div className="h-full w-full bg-white" />}>
+                <Sidebar
+                  categories={navCategories}
+                  system={system}
+                  onNavigate={() => setIsMobileMenuOpen(false)}
+                  onMobileClose={() => setIsMobileMenuOpen(false)}
+                  isMobile
+                />
+              </Suspense>
+            </div>
+          ) : null}
+
+          <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-10 pt-4 md:p-6">
+            <div className="mx-auto min-w-0 max-w-7xl">{children}</div>
+          </main>
+        </div>
       </div>
     </div>
   );

@@ -25,7 +25,7 @@ const FONTES: RelatorioFonte[] = ["fluencia", "ica"];
 
 interface ShellProps {
   title: string;
-  description: string;
+  description?: string;
   icon: LucideIcon;
   emConstrucao?: boolean;
   children?: (filtros: RelatorioFiltrosState) => ReactNode;
@@ -63,9 +63,7 @@ export function RelatorioInstitucionalShell(props: ShellProps) {
   return (
     <PageShell>
       <PageHeader
-        brand="Afirme Educacional · Alfabetização"
         title={props.title}
-        description={props.description}
         icon={props.icon}
       >
         <Button type="button" variant="outline" size="sm" disabled title="Exportação em PDF disponível em breve">

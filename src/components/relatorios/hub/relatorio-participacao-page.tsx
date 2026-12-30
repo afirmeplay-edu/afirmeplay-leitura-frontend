@@ -10,11 +10,7 @@ import { formatPct } from "@/lib/relatorios-fluencia/format";
 
 export function RelatorioParticipacaoPage() {
   return (
-    <RelatorioShell
-      title="Participação"
-      description="Previstos, avaliados e percentual de participação no recorte — escolas, séries e turmas."
-      icon={Users}
-    >
+    <RelatorioShell title="Participação" icon={Users}>
       <ParticipacaoContent />
     </RelatorioShell>
   );

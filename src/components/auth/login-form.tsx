@@ -272,7 +272,7 @@ export function LoginForm() {
                   </div>
 
                   <div className="login-field-group">
-                    <Label className={labelClassName}>Usuário ou e-mail</Label>
+                    <Label className={labelClassName}>Usuário</Label>
                     <div className="relative">
                       <User className="login-field-icon" />
                       <Input
@@ -325,7 +325,7 @@ export function LoginForm() {
                       </Label>
                     </div>
                     <Link href="/recuperar-senha" className="text-xs font-semibold text-[#7C3AED] hover:underline">
-                      Esqueci minha senha
+                      Esqueci a senha
                     </Link>
                   </div>
 

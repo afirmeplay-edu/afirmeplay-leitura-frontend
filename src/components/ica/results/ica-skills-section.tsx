@@ -102,7 +102,6 @@ export function IcaSkillsSection({
   return (
     <SectionCard
       title="Desempenho por habilidade"
-      description="Percentual de acertos por habilidade."
     >
       {loading ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

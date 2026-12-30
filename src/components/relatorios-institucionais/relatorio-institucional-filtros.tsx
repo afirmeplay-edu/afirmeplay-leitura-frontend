@@ -135,7 +135,7 @@ export function RelatorioInstitucionalFiltros({ state }: { state: RelatorioFiltr
               ? "Seu perfil tem acesso apenas à sua escola."
               : catalogo && !avaliacoes.length
                 ? "Nenhuma avaliação disponível neste município."
-                : "Escolha a avaliação. Escola, série e turma são opcionais."}
+                : null}
         </p>
         <Button type="button" variant="outline" size="sm" onClick={limpar} disabled={!filtros.avaliacaoId}>
           <Eraser className="mr-2 h-4 w-4" />

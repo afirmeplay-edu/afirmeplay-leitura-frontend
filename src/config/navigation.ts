@@ -1,14 +1,18 @@
 import {
   BarChart3,
+  BookMarked,
   BookOpen,
   ClipboardCheck,
   ClipboardList,
   FileBarChart,
   Gauge,
-  Home,
+  LayoutDashboard,
   Layers,
   Library,
+  ListChecks,
   ScanLine,
+  Thermometer,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import { ROUTES, SYSTEM_HOME, type AppSystem } from "@/config/routes";
@@ -75,7 +79,12 @@ export const NAV_LEITURA: NavCategory[] = [
   {
     label: "Principal",
     items: [
-      { href: L.home, label: "Início", description: "Painel principal do sistema", icon: Home },
+      {
+        href: L.home,
+        label: "Painel Geral",
+        description: "Indicadores da rede",
+        icon: LayoutDashboard,
+      },
     ],
   },
   {
@@ -121,21 +130,14 @@ export const NAV_LEITURA: NavCategory[] = [
   {
     label: "Relatórios",
     items: [
-      {
-        href: L.relatorios,
-        label: "Resultados",
-        description: "IFL, participação, níveis e escolas",
-        icon: BarChart3,
-        children: [
-          { href: L.relatorios, label: "Hub de relatórios", exact: true },
-          { href: L.relatoriosPainel, label: "Painel de resultados" },
-          { href: L.relatoriosParticipacao, label: "Participação" },
-          { href: L.relatoriosNiveis, label: "Níveis / perfil leitor" },
-          { href: L.relatoriosEscolas, label: "Escolas e turmas" },
-          { href: L.relatoriosFluencia, label: "Relatório de fluência" },
-          { href: L.avaliacoes.root, label: "Avaliações aplicadas" },
-        ],
-      },
+      { href: L.relatoriosPainel, label: "Painel de resultados", icon: BarChart3, roles: REPORT_ROLES },
+      { href: L.relatoriosParticipacao, label: "Participação", icon: Users, roles: REPORT_ROLES },
+      { href: L.relatoriosNiveis, label: "Níveis / perfil leitor", icon: Layers, roles: REPORT_ROLES },
+      { href: L.relatoriosEscolas, label: "Escolas e turmas", icon: FileBarChart, roles: REPORT_ROLES },
+      { href: L.relatoriosFluencia, label: "Relatório de fluência", icon: BookOpen, roles: REPORT_ROLES },
+      { href: L.relatoriosMapaQuestoes, label: "Mapa de questões", icon: ListChecks, roles: REPORT_ROLES },
+      { href: L.relatoriosBoletimAluno, label: "Boletim do aluno", icon: BookMarked, roles: REPORT_ROLES },
+      { href: L.avaliacoes.root, label: "Avaliações aplicadas", icon: ClipboardList },
       RELATORIOS_INSTITUCIONAIS,
     ],
   },
@@ -146,7 +148,14 @@ const WRITE_ROLES = [...ICA_WRITE_ROLES];
 export const NAV_ICA: NavCategory[] = [
   {
     label: "Principal",
-    items: [{ href: I.home, label: "Início", description: "Painel do Sistema ICA", icon: Home }],
+    items: [
+      {
+        href: I.home,
+        label: "Painel Geral",
+        description: "Indicadores do ICA",
+        icon: LayoutDashboard,
+      },
+    ],
   },
   {
     label: "Conteúdo",
@@ -194,17 +203,19 @@ export const NAV_ICA: NavCategory[] = [
         label: "Resultados",
         description: "Participação, proficiência e níveis",
         icon: BarChart3,
-        children: [
-          { href: I.resultados, label: "Painel ICA", exact: true },
-          { href: I.relatorios.niveis, label: "Níveis Inep" },
-          { href: I.relatorios.acertosNiveis, label: "Acertos e níveis" },
-        ],
       },
     ],
   },
   {
     label: "Relatórios",
-    items: [RELATORIOS_INSTITUCIONAIS],
+    items: [
+      { href: I.relatorios.mapaHabilidades, label: "Mapa de habilidades", icon: Thermometer, roles: REPORT_ROLES },
+      { href: I.relatorios.mapaQuestoes, label: "Mapa de questões", icon: ListChecks, roles: REPORT_ROLES },
+      { href: I.relatorios.boletimAluno, label: "Boletim do aluno", icon: BookMarked, roles: REPORT_ROLES },
+      { href: I.relatorios.niveis, label: "Níveis Inep", icon: Layers, roles: REPORT_ROLES },
+      { href: I.relatorios.acertosNiveis, label: "Acertos e níveis", icon: ClipboardCheck, roles: REPORT_ROLES },
+      RELATORIOS_INSTITUCIONAIS,
+    ],
   },
 ];
 
@@ -241,9 +252,9 @@ export const DASHBOARD_SHORTCUTS: Record<AppSystem, DashboardShortcut[]> = {
       icon: Layers,
     },
     {
-      href: L.relatorios,
+      href: L.relatoriosPainel,
       label: "Resultados",
-      description: "Hub, participação, níveis e escolas",
+      description: "Painel, participação, níveis e escolas",
       accent: "purple",
       icon: BarChart3,
     },
