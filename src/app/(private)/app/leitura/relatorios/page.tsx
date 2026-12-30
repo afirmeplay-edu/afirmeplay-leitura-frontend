@@ -1,5 +1,6 @@
-import { RelatoriosHubPage } from "@/components/relatorios/hub/relatorios-hub-page";
+import { redirect } from "next/navigation";
+import { ROUTES } from "@/config/routes";
 
 export default function RelatoriosPage() {
-  return <RelatoriosHubPage />;
+  redirect(ROUTES.leitura.relatoriosPainel);
 }

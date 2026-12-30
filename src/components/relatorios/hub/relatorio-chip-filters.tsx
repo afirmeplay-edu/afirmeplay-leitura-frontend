@@ -19,19 +19,24 @@ function fromVal(v: string) {
   return v === TODOS ? "" : v;
 }
 
-export function RelatorioChipFilters() {
+export function RelatorioChipFilters({
+  alunos,
+  alunoId,
+  onAlunoChange,
+}: {
+  alunos?: Array<{ id: string; nome: string }>;
+  alunoId?: string;
+  onAlunoChange?: (id: string) => void;
+} = {}) {
   const { filtros, setFiltros, limparFiltros, catalog, catalogLoading } = useRelatorioFluencia();
+  const showAluno = Boolean(onAlunoChange);
 
   const avaliacoes = avaliacoesDoFiltro(catalog, filtros.ano, filtros.edicao);
   const avaliacaoSel = avaliacoes.find((a) => a.id === filtros.avaliacaoId) ?? null;
 
-  const municipios = catalog.municipios.filter(
-    (m) => m.id && (!filtros.redeId || m.redeId === filtros.redeId)
-  );
   const escolas = catalog.escolas.filter((e) => {
     if (!e.id) return false;
     if (avaliacaoSel?.escolaIds?.length && !avaliacaoSel.escolaIds.includes(e.id)) return false;
-    if (filtros.municipioId && e.municipioId !== filtros.municipioId) return false;
     return true;
   });
   const series = catalog.series.filter((s) => {
@@ -58,9 +63,17 @@ export function RelatorioChipFilters() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium text-foreground">Filtros</p>
-        <Button type="button" variant="outline" size="sm" onClick={limparFiltros} disabled={catalogLoading}>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            limparFiltros();
+            onAlunoChange?.("");
+          }}
+          disabled={catalogLoading}
+        >
           <Eraser className="mr-2 h-4 w-4" />
           Limpar
         </Button>
@@ -70,7 +83,10 @@ export function RelatorioChipFilters() {
         <Field label="Ano">
           <Select
             value={String(filtros.ano)}
-            onValueChange={(v) => setFiltros({ ano: Number(v), avaliacaoId: "", turmaId: "" })}
+            onValueChange={(v) => {
+              setFiltros({ ano: Number(v), avaliacaoId: "", turmaId: "" });
+              onAlunoChange?.("");
+            }}
             disabled={catalogLoading}
           >
             <SelectTrigger className="h-10">
@@ -99,41 +115,24 @@ export function RelatorioChipFilters() {
             ].filter((tag): tag is string => Boolean(tag)),
           }))}
           series={catalog.series.filter((s) => s.id).map((s) => ({ id: s.id, nome: s.nome }))}
-          onChange={(id) => setFiltros({ avaliacaoId: id, turmaId: "" })}
+          onChange={(id) => {
+            setFiltros({ avaliacaoId: id, turmaId: "" });
+            onAlunoChange?.("");
+          }}
           disabled={catalogLoading}
           allowClear
           clearLabel="Todas"
           placeholder="Selecione"
           emptyMessage="Nenhuma avaliação neste recorte."
-          municipioLabel={
-            municipios.find((m) => m.id === filtros.municipioId)?.nome ?? null
-          }
         />
-
-        <Field label="Município">
-          <Select
-            value={val(filtros.municipioId)}
-            onValueChange={(v) => setFiltros({ municipioId: fromVal(v), escolaId: "", turmaId: "" })}
-            disabled={catalogLoading}
-          >
-            <SelectTrigger className="h-10">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={TODOS}>Todos</SelectItem>
-              {municipios.map((m) => (
-                <SelectItem key={m.id} value={m.id}>
-                  {m.nome}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
 
         <Field label="Escola">
           <Select
             value={val(filtros.escolaId)}
-            onValueChange={(v) => setFiltros({ escolaId: fromVal(v), turmaId: "" })}
+            onValueChange={(v) => {
+              setFiltros({ escolaId: fromVal(v), turmaId: "" });
+              onAlunoChange?.("");
+            }}
             disabled={catalogLoading}
           >
             <SelectTrigger className="h-10">
@@ -153,7 +152,10 @@ export function RelatorioChipFilters() {
         <Field label="Série">
           <Select
             value={val(filtros.serieId)}
-            onValueChange={(v) => setFiltros({ serieId: fromVal(v), turmaId: "" })}
+            onValueChange={(v) => {
+              setFiltros({ serieId: fromVal(v), turmaId: "" });
+              onAlunoChange?.("");
+            }}
             disabled={catalogLoading}
           >
             <SelectTrigger className="h-10">
@@ -173,7 +175,10 @@ export function RelatorioChipFilters() {
         <Field label="Turma">
           <Select
             value={val(filtros.turmaId)}
-            onValueChange={(v) => setFiltros({ turmaId: fromVal(v) })}
+            onValueChange={(v) => {
+              setFiltros({ turmaId: fromVal(v) });
+              onAlunoChange?.("");
+            }}
             disabled={catalogLoading}
           >
             <SelectTrigger className="h-10">
@@ -189,15 +194,38 @@ export function RelatorioChipFilters() {
             </SelectContent>
           </Select>
         </Field>
+
+        {showAluno ? (
+          <Field label="Aluno">
+            <Select
+              value={alunoId || TODOS}
+              onValueChange={(v) => onAlunoChange?.(fromVal(v))}
+              disabled={catalogLoading || !(alunos ?? []).length}
+            >
+              <SelectTrigger className="h-10">
+                <SelectValue placeholder="Selecione o aluno" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={TODOS}>Selecione o aluno</SelectItem>
+                {(alunos ?? []).map((aluno) => (
+                  <SelectItem key={aluno.id} value={aluno.id}>
+                    {aluno.nome}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+        ) : null}
       </div>
 
       <div className="space-y-3">
         <ChipFilter
           label="Edição"
           value={filtros.edicao}
-          onChange={(value) =>
-            setFiltros({ edicao: value as EdicaoCode, avaliacaoId: "", turmaId: "" })
-          }
+          onChange={(value) => {
+            setFiltros({ edicao: value as EdicaoCode, avaliacaoId: "", turmaId: "" });
+            onAlunoChange?.("");
+          }}
           allValue="__none__"
           options={edicoes.map((e) => ({
             value: e.id,
@@ -208,7 +236,10 @@ export function RelatorioChipFilters() {
           <ChipFilter
             label="Turno"
             value={val(filtros.turno)}
-            onChange={(value) => setFiltros({ turno: fromVal(value), turmaId: "" })}
+            onChange={(value) => {
+              setFiltros({ turno: fromVal(value), turmaId: "" });
+              onAlunoChange?.("");
+            }}
             allValue={TODOS}
             options={[
               { value: TODOS, label: "Todos" },

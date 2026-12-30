@@ -52,6 +52,8 @@ export const ROUTES = {
     relatoriosNiveis: `${LEITURA}/relatorios/niveis`,
     relatoriosEscolas: `${LEITURA}/relatorios/escolas`,
     relatoriosFluencia: `${LEITURA}/relatorios-fluencia`,
+    relatoriosMapaQuestoes: `${LEITURA}/relatorios/mapa-questoes`,
+    relatoriosBoletimAluno: `${LEITURA}/relatorios/boletim-aluno`,
     configuracaoAvaliacao: `${LEITURA}/configuracao-avaliacao`,
   },
   ica: {
@@ -74,6 +76,9 @@ export const ROUTES = {
     relatorios: {
       niveis: `${ICA}/relatorios/niveis`,
       acertosNiveis: `${ICA}/relatorios/acertos-niveis`,
+      mapaHabilidades: `${ICA}/relatorios/mapa-habilidades`,
+      mapaQuestoes: `${ICA}/relatorios/mapa-questoes`,
+      boletimAluno: `${ICA}/relatorios/boletim-aluno`,
     },
   },
 } as const;

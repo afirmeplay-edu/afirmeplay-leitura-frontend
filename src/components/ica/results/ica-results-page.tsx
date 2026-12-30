@@ -25,7 +25,6 @@ import {
 import { getWrittenTest, listWrittenTests } from "@/lib/api/afirme-reading/written-tests";
 import type { WrittenTestNamedRef, WrittenTestSummary } from "@/lib/api/afirme-reading/types";
 import { normalizeApiError } from "@/lib/api/errors";
-import { ICA_BRAND } from "@/lib/ica/brand";
 import { IcaCityScope } from "@/components/ica/ica-city-scope";
 import { IcaSkillsSection } from "@/components/ica/results/ica-skills-section";
 import { IcaStudentItemsTable } from "@/components/ica/results/ica-student-items-table";
@@ -330,9 +329,7 @@ function IcaResultsContent() {
   return (
     <PageShell>
       <PageHeader
-        brand={ICA_BRAND}
         title="Resultados ICA"
-        description="Participação, proficiência, níveis e notas."
         icon={BarChart3}
       >
         {writtenTestId ? (
@@ -343,8 +340,25 @@ function IcaResultsContent() {
         ) : null}
       </PageHeader>
 
-      <SectionCard title="Filtros" description="Filtre por escola, série, turma e status.">
+      <SectionCard title="Filtros">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <AvaliacaoPicker
+            className="sm:col-span-2"
+            value={writtenTestId}
+            options={tests.map((item) => ({
+              id: item.id,
+              titulo: item.title,
+              status: item.status,
+              serieIds: item.gradeIds,
+              tags: [
+                WRITTEN_TEST_STATUS_LABEL[item.status],
+                item.totalQuestions ? `${item.totalQuestions} questões` : null,
+              ].filter((tag): tag is string => Boolean(tag)),
+            }))}
+            series={gradeOptions.map((item) => ({ id: item.id, nome: item.name }))}
+            onChange={setWrittenTestId}
+            placeholder="Selecione a avaliação"
+          />
           <SelectFilter
             label="Escola"
             value={schoolId}
@@ -434,30 +448,6 @@ function IcaResultsContent() {
           />
         </div>
 
-        {tests.length > 1 ? (
-          <div className="mt-4 max-w-md space-y-1.5">
-            <AvaliacaoPicker
-              label="Instrumento (avançado)"
-              value={writtenTestId}
-              options={tests.map((item) => ({
-                id: item.id,
-                titulo: item.title,
-                status: item.status,
-                serieIds: item.gradeIds,
-                tags: [
-                  WRITTEN_TEST_STATUS_LABEL[item.status],
-                  item.totalQuestions ? `${item.totalQuestions} questões` : null,
-                ].filter((tag): tag is string => Boolean(tag)),
-              }))}
-              series={gradeOptions.map((item) => ({ id: item.id, nome: item.name }))}
-              onChange={setWrittenTestId}
-              placeholder="Prova escrita publicada"
-            />
-            <p className="text-xs text-muted-foreground">
-              Só aparece quando há mais de uma prova escrita publicada no município.
-            </p>
-          </div>
-        ) : null}
       </SectionCard>
 
       {!writtenTestId && !loading ? (
@@ -551,19 +541,17 @@ function IcaResultsContent() {
           value={dashboard?.kpis.proficiencia_media}
           level={classifyIcaProficienciaNivel(dashboard?.kpis.proficiencia_media)}
           loading={loading}
-          scaleHint="Escala 0–1000"
         />
         <NotaDesempenhoCard
           label="Nota"
           value={dashboard?.kpis.nota_tct_media}
           loading={loading}
-          scaleHint="0–10 · pontos / 34"
         />
       </section>
 
       {(view === "visao" || view === "alunos") && (
         <SectionCard
-          title="Níveis de aprendizagem"
+          title="Níveis Inep"
           description={
             dashboard?.niveis.validos
               ? `${dashboard.niveis.validos.toLocaleString("pt-BR")} estudante(s) com proficiência no recorte.`

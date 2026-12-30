@@ -62,9 +62,7 @@ export function RelatorioFluenciaPage() {
     <PageShell className="print:bg-white">
       <div className="print:hidden space-y-4">
         <PageHeader
-          eyebrow="Relatórios de leitura"
-          title="Alfabetômetro e relatórios da rede"
-          description="Panorama de fluência leitora da rede para feedback pedagógico."
+          title="Relatório de fluência"
           icon={BarChart3}
         />
         <AdminCityPicker onCityReadyChange={handleCityReadyChange} />
@@ -243,8 +241,7 @@ function RelatorioFluenciaContent() {
               </>
             ) : (
               <p className="text-sm text-muted-foreground sm:pb-2">
-                A lista nominal abaixo usa os filtros de Ano, Edição, Rede, Município, Escola, Série, Turma e
-                Turno. Clique em um estudante para abrir o perfil.
+                Clique em um estudante para abrir o perfil.
               </p>
             )}
           </div>

@@ -47,7 +47,6 @@ export function IcaStudentItemsTable({
   return (
     <SectionCard
       title={title}
-      description="Pontuação por item da correção finalizada, com a habilidade catalogada da questão."
     >
       {loading ? <Skeleton className="h-40" /> : null}
       {!loading ? (

@@ -138,7 +138,7 @@ export const CARDS_FLUENCIA: IndicadorCard<IndicadoresFluencia>[] = [
     valor: (i) => p2(i.participacao),
     detalhe: participacaoDetalhe,
   },
-  { key: "ifl", label: "IFL", icone: "ifl", valor: (i) => f2(i.ifl), detalhe: () => "Escala 0–10" },
+  { key: "ifl", label: "IFL", icone: "ifl", valor: (i) => f2(i.ifl) },
   {
     key: "leitoresFluentesPct",
     label: "% Leitores Fluentes",
@@ -168,14 +168,12 @@ export const CARDS_ICA: IndicadorCard<IndicadoresIca>[] = [
     label: "Nota média",
     icone: "nota",
     valor: (i) => f1(i.notaTctMedia),
-    detalhe: () => "0–10 · pontos / 34",
   },
   {
     key: "proficienciaMedia",
     label: "Proficiência média",
     icone: "proficiencia",
     valor: (i) => f1(i.proficienciaMedia),
-    detalhe: () => "Escala 0–1000",
     nivel: (i) => nivelIca(i.proficienciaMedia)?.label ?? null,
   },
   {
@@ -183,7 +181,7 @@ export const CARDS_ICA: IndicadorCard<IndicadoresIca>[] = [
     label: "% alfabetizados",
     icone: "alfabetizados",
     valor: (i) => p1(i.percentualGe743),
-    detalhe: (i) => `${formatInteiro(i.alfabetizados)} com proficiência ≥ 743`,
+    detalhe: (i) => `${formatInteiro(i.alfabetizados)} alfabetizados`,
   },
 ];
 

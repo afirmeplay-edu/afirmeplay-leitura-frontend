@@ -27,7 +27,6 @@ import {
   getProficiencyLevelStyle,
   HABILIDADE_PERCENT_INTERVALOS,
 } from "@/lib/colors/proficiency-levels";
-import { ICA_BRAND } from "@/lib/ica/brand";
 import { formatIcaSkillDisplay } from "@/lib/ica/skill-display";
 import { cn } from "@/lib/utils";
 import { IcaCityScope } from "@/components/ica/ica-city-scope";
@@ -583,9 +582,7 @@ function IcaAcertosNiveisContent() {
     <PageShell className="print:bg-white">
       <div className="print:hidden space-y-6">
         <PageHeader
-          brand={ICA_BRAND}
           title="Acertos e níveis"
-          description="Desempenho agregado da prova escrita: acertos, nota, proficiência e distribuição SAEB."
           icon={Target}
         >
           <Button asChild variant="outline" size="sm">
@@ -599,7 +596,6 @@ function IcaAcertosNiveisContent() {
 
         <SectionCard
           title="Filtros"
-          description="Avaliação é obrigatória. Escola, série e turma refinam o recorte. O município vem do contexto."
           icon={Filter}
           actions={
             <Button type="button" variant="outline" size="sm" onClick={limparFiltrosEspecificos}>
@@ -710,10 +706,6 @@ function IcaAcertosNiveisContent() {
             />
           </div>
 
-          <p className="mt-4 rounded-lg border border-sky-200 bg-sky-50/80 px-3 py-2 text-xs text-sky-900 dark:border-sky-900/40 dark:bg-sky-950/20 dark:text-sky-100">
-            Ordem dos filtros: Avaliação → Escola → Série → Turma. Escola, série e turma são opcionais
-            para refinar os resultados.
-          </p>
         </SectionCard>
 
         {error ? (

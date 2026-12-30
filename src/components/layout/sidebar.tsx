@@ -1,14 +1,20 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, LogOut, Pencil, Settings, X } from "lucide-react";
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { getSidebarThemeStyles } from "@/constants/sidebarThemes";
 import { isNavLinkActive, type NavCategory, type NavChildLink, type NavLink } from "@/config/navigation";
-import type { AppSystem } from "@/config/routes";
+import { ROUTES, SYSTEM_HOME, type AppSystem } from "@/config/routes";
+import { getInitials, getRoleLabel } from "@/lib/auth/roles";
+import { confirmNavigation } from "@/lib/navigation-guard";
+import { useAuthStore } from "@/stores/auth-store";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { SystemSwitcher } from "@/components/layout/system-switcher";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -51,6 +57,7 @@ interface SidebarProps {
   onNavigate?: () => void;
   isMobile?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
+  onMobileClose?: () => void;
 }
 
 function CategorySeparator({ name, isCollapsed }: { name: string; isCollapsed: boolean }) {
@@ -382,14 +389,32 @@ function CategoryList({
   );
 }
 
-export function Sidebar({ categories, system, onNavigate, isMobile, onCollapsedChange }: SidebarProps) {
+export function Sidebar({
+  categories,
+  system,
+  onNavigate,
+  isMobile,
+  onCollapsedChange,
+  onMobileClose,
+}: SidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const search = searchParams.toString();
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
+  const displayName = user?.name ?? "Usuário";
+  const roleLabel = getRoleLabel(user?.role);
 
   const themeStyles = getSidebarThemeStyles();
   const collapsed = isCollapsed && !isMobile;
+
+  function handleLogout() {
+    if (!confirmNavigation()) return;
+    logout();
+    router.replace(ROUTES.login);
+  }
 
   useEffect(() => {
     if (isMobile) return;
@@ -420,24 +445,116 @@ export function Sidebar({ categories, system, onNavigate, isMobile, onCollapsedC
         style={{ ...themeStyles, background: "var(--sidebar-bg)", borderColor: "var(--sidebar-border)" } as CSSProperties}
         aria-label="Menu principal"
       >
-        {!isMobile && (
-          <div className={cn("flex shrink-0 px-2 pt-2", collapsed ? "justify-center" : "items-center justify-between md:px-3")}>
-            {collapsed ? null : (
-              <span className="px-2 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground/80">
-                Navegação
-              </span>
-            )}
+        <div
+          className={cn(
+            "flex shrink-0 border-b px-2 py-2",
+            collapsed ? "justify-center" : "items-center justify-between md:px-3"
+          )}
+          style={{ borderColor: "var(--sidebar-border)" }}
+        >
+          {collapsed ? (
             <button
               type="button"
               onClick={toggleCollapsed}
-              aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
-              aria-expanded={!collapsed}
-              className={cn(
-                "flex h-10 w-10 items-center justify-center rounded-full text-[var(--sidebar-icon-color)] transition-colors hover:bg-[var(--sidebar-link-hover-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sidebar-focus-ring)]"
-              )}
+              aria-label="Expandir menu"
+              className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-[var(--sidebar-link-hover-bg)]"
             >
-              {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+              <Image
+                src="/logo-afirme-alfa.png"
+                alt="Afirme Alfabetização"
+                width={40}
+                height={40}
+                className="h-8 w-8 object-contain"
+                unoptimized
+              />
             </button>
+          ) : (
+            <>
+              <Link
+                href={SYSTEM_HOME[system]}
+                onClick={onNavigate}
+                className="flex min-w-0 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sidebar-focus-ring)]"
+                aria-label="Ir para o painel geral"
+              >
+                <Image
+                  src="/logo-afirme-alfa.png"
+                  alt="Afirme Alfabetização"
+                  width={921}
+                  height={432}
+                  className="h-9 w-auto max-w-[148px] object-contain"
+                  unoptimized
+                  priority
+                />
+              </Link>
+              {isMobile ? (
+                <button
+                  type="button"
+                  onClick={onMobileClose ?? onNavigate}
+                  aria-label="Fechar menu"
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--sidebar-icon-color)] hover:bg-[var(--sidebar-link-hover-bg)]"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={toggleCollapsed}
+                  aria-label="Recolher menu"
+                  aria-expanded
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--sidebar-icon-color)] hover:bg-[var(--sidebar-link-hover-bg)]"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+              )}
+            </>
+          )}
+        </div>
+
+        <div className={cn("shrink-0 px-2 py-2", collapsed ? "px-1" : "md:px-3")}>
+          <SystemSwitcher active={system} variant="sidebar" collapsed={collapsed} />
+        </div>
+
+        {!collapsed ? (
+          <div className="shrink-0 px-2 pb-2 md:px-3">
+            <Link
+              href={ROUTES.perfil}
+              onClick={onNavigate}
+              className="flex items-center gap-3 rounded-2xl border px-3 py-2.5 transition-colors hover:bg-[var(--sidebar-link-hover-bg)]"
+              style={{ borderColor: "var(--sidebar-border)" }}
+            >
+              <Avatar className="h-9 w-9">
+                <AvatarFallback
+                  className="text-xs font-bold text-white"
+                  style={{ background: "var(--system-gradient)" }}
+                >
+                  {getInitials(displayName)}
+                </AvatarFallback>
+              </Avatar>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold" style={{ color: "var(--sidebar-text)" }}>
+                  {displayName}
+                </span>
+                <span className="block truncate text-xs text-[var(--sidebar-text-muted)]">{roleLabel}</span>
+              </span>
+              <Pencil className="h-3.5 w-3.5 shrink-0 text-[var(--sidebar-icon-color)]" aria-hidden />
+            </Link>
+          </div>
+        ) : (
+          <div className="flex shrink-0 justify-center pb-2">
+            <Link
+              href={ROUTES.perfil}
+              aria-label="Meu perfil"
+              className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-[var(--sidebar-link-hover-bg)]"
+            >
+              <Avatar className="h-8 w-8">
+                <AvatarFallback
+                  className="text-[10px] font-bold text-white"
+                  style={{ background: "var(--system-gradient)" }}
+                >
+                  {getInitials(displayName)}
+                </AvatarFallback>
+              </Avatar>
+            </Link>
           </div>
         )}
 
@@ -461,14 +578,60 @@ export function Sidebar({ categories, system, onNavigate, isMobile, onCollapsedC
           className="shrink-0 border-t p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] md:px-3"
           style={{ borderColor: "var(--sidebar-border)" }}
         >
-          <p
-            className={cn(
-              "px-2 text-[10px] leading-tight text-muted-foreground md:px-3",
-              collapsed ? "px-0 text-center" : "text-left"
-            )}
+          {!collapsed ? (
+            <p
+              className="px-2 pb-1 text-[10px] font-medium uppercase tracking-[0.18em]"
+              style={{ color: "var(--sidebar-category-text)" }}
+            >
+              Configurações
+            </p>
+          ) : null}
+          <Link
+            href={ROUTES.perfil}
+            onClick={onNavigate}
+            aria-label="Configurações"
+            className={itemClasses(pathname === ROUTES.perfil, collapsed)}
+            style={pathname === ROUTES.perfil ? activeStyle : undefined}
           >
-            {collapsed ? "© 2026" : "© 2026 Afirme Educacional"}
-          </p>
+            <div className="flex w-full items-center gap-2">
+              <div
+                className={cn(
+                  "flex shrink-0 items-center justify-center rounded-full bg-[var(--sidebar-icon-bg)]",
+                  collapsed ? "h-10 w-10" : "h-8 w-8"
+                )}
+              >
+                <Settings className="h-4 w-4 text-[var(--sidebar-icon-color)]" />
+              </div>
+              {!collapsed ? (
+                <span className="text-sm font-semibold" style={{ color: "var(--sidebar-text)" }}>
+                  Configurações
+                </span>
+              ) : null}
+            </div>
+          </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            aria-label="Sair"
+            className={cn(itemClasses(false, collapsed), "mt-1")}
+          >
+            <div className="flex w-full items-center gap-2">
+              <div
+                className={cn(
+                  "flex shrink-0 items-center justify-center rounded-full bg-[var(--sidebar-icon-bg)]",
+                  collapsed ? "h-10 w-10" : "h-8 w-8"
+                )}
+              >
+                <LogOut className="h-4 w-4 text-[var(--sidebar-icon-color)]" />
+              </div>
+              {!collapsed ? (
+                <span className="flex items-center gap-2 text-sm font-semibold" style={{ color: "var(--sidebar-text)" }}>
+                  <LogOut className="h-4 w-4" />
+                  Sair
+                </span>
+              ) : null}
+            </div>
+          </button>
         </footer>
       </aside>
     </TooltipProvider>

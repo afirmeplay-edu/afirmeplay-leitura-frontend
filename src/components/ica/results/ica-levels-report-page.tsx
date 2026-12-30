@@ -9,14 +9,11 @@ import {
   type IcaDashboard,
   type IcaDashboardQuery,
 } from "@/lib/api/afirme-reading/ica-results";
-import { listWrittenTests } from "@/lib/api/afirme-reading/written-tests";
-import type { WrittenTestSummary } from "@/lib/api/afirme-reading/types";
 import { normalizeApiError } from "@/lib/api/errors";
 import { ROUTES } from "@/config/routes";
-import { ICA_BRAND } from "@/lib/ica/brand";
 import { IcaCityScope } from "@/components/ica/ica-city-scope";
 import { PageHeader } from "@/components/layout/page-header";
-import { AvaliacaoPicker } from "@/components/shared/avaliacao-picker";
+import { IcaRelatorioFiltrosBar } from "@/components/relatorios/ica/ica-relatorio-filtros";
 import { ChipFilter } from "@/components/shared/chip-filter";
 import { PageShell } from "@/components/shared/page-shell";
 import { ProficiencyLevelCards } from "@/components/shared/proficiency-level-cards";
@@ -26,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getProficiencyLevelStyle } from "@/lib/colors/proficiency-levels";
-import { WRITTEN_TEST_STATUS_LABEL } from "@/lib/ica/written-tests";
+import { useIcaRelatorioFiltros } from "@/lib/relatorios-institucionais/use-ica-relatorio-filtros";
 import { cn } from "@/lib/utils";
 
 const ALL = "all";
@@ -54,34 +51,21 @@ export function IcaLevelsReportPage() {
 }
 
 function IcaLevelsReportContent() {
-  const [tests, setTests] = useState<WrittenTestSummary[]>([]);
-  const [writtenTestId, setWrittenTestId] = useState("");
+  const filtros = useIcaRelatorioFiltros();
+  const writtenTestId = filtros.filtros.avaliacaoId;
   const [nivelFilter, setNivelFilter] = useState(ALL);
   const [dashboard, setDashboard] = useState<IcaDashboard | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void listWrittenTests({ status: "publicada", per_page: 100 }, { signal: controller.signal })
-      .then((list) => {
-        if (controller.signal.aborted) return;
-        setTests(list.data);
-        setWrittenTestId((current) => current || list.data[0]?.id || "");
-      })
-      .catch((reason) => {
-        if (!controller.signal.aborted) {
-          setError(normalizeApiError(reason, "Não foi possível carregar as avaliações.").message);
-        }
-      });
-    return () => controller.abort();
-  }, []);
-
   const query = useMemo<IcaDashboardQuery>(
     () => ({
+      escolaId: filtros.filtros.escolaId || undefined,
+      serieId: filtros.filtros.serieId || undefined,
+      turmaId: filtros.filtros.turmaId || undefined,
       nivel: nivelFilter === ALL ? undefined : nivelFilter,
     }),
-    [nivelFilter]
+    [filtros.filtros.escolaId, filtros.filtros.serieId, filtros.filtros.turmaId, nivelFilter]
   );
 
   useEffect(() => {
@@ -112,9 +96,7 @@ function IcaLevelsReportContent() {
   return (
     <PageShell>
       <PageHeader
-        brand={ICA_BRAND}
-        title="Níveis de aprendizagem"
-        description="Mesmo recorte populacional do painel ICA: distribuição Inep sem exigir escolher a prova como eixo principal."
+        title="Níveis Inep"
         icon={Layers}
       >
         <Button asChild variant="outline" size="sm">
@@ -122,8 +104,15 @@ function IcaLevelsReportContent() {
         </Button>
       </PageHeader>
 
-      <SectionCard title="Filtros" description="Escola e nível. A prova publicada do município é resolvida automaticamente.">
-        <div className="mt-1">
+      <SectionCard title="Filtros">
+        <IcaRelatorioFiltrosBar
+          filtros={filtros.filtros}
+          catalogo={filtros.catalogo}
+          carregando={filtros.carregando}
+          onChange={filtros.setCampo}
+          onLimpar={filtros.limpar}
+        />
+        <div className="mt-4">
           <ChipFilter
             label="Nível"
             value={nivelFilter}
@@ -142,33 +131,13 @@ function IcaLevelsReportContent() {
             ]}
           />
         </div>
-        {tests.length > 1 ? (
-          <div className="mt-4 max-w-md space-y-1.5">
-            <AvaliacaoPicker
-              label="Instrumento (avançado)"
-              value={writtenTestId}
-              options={tests.map((item) => ({
-                id: item.id,
-                titulo: item.title,
-                status: item.status,
-                serieIds: item.gradeIds,
-                tags: [
-                  WRITTEN_TEST_STATUS_LABEL[item.status],
-                  item.totalQuestions ? `${item.totalQuestions} questões` : null,
-                ].filter((tag): tag is string => Boolean(tag)),
-              }))}
-              onChange={setWrittenTestId}
-              placeholder="Prova escrita publicada"
-            />
-          </div>
-        ) : null}
       </SectionCard>
 
-      {error ? (
+      {filtros.erro || error ? (
         <Alert variant="destructive">
           <AlertTriangle className="h-4 w-4" />
           <AlertTitle>Relatório indisponível</AlertTitle>
-          <AlertDescription>{error}</AlertDescription>
+          <AlertDescription>{filtros.erro || error}</AlertDescription>
         </Alert>
       ) : null}
 

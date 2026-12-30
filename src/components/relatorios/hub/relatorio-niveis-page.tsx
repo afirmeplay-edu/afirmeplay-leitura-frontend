@@ -12,11 +12,7 @@ import { NIVEL_COLOR } from "@/lib/relatorios-fluencia/types";
 
 export function RelatorioNiveisPage() {
   return (
-    <RelatorioShell
-      title="Níveis / perfil leitor"
-      description="Distribuição dos perfis leitores (PL1–LF) no recorte selecionado."
-      icon={Layers}
-    >
+    <RelatorioShell title="Níveis / perfil leitor" icon={Layers}>
       <NiveisContent />
     </RelatorioShell>
   );

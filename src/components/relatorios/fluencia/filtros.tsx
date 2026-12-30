@@ -36,13 +36,9 @@ export function RelatorioFiltros() {
   const avaliacoes = avaliacoesDoFiltro(catalog, filtros.ano, filtros.edicao);
   const avaliacaoSel = avaliacoes.find((a) => a.id === filtros.avaliacaoId) ?? null;
 
-  const municipios = catalog.municipios.filter(
-    (m) => m.id && (!filtros.redeId || m.redeId === filtros.redeId)
-  );
   const escolas = catalog.escolas.filter((e) => {
     if (!e.id) return false;
     if (avaliacaoSel?.escolaIds?.length && !avaliacaoSel.escolaIds.includes(e.id)) return false;
-    if (filtros.municipioId && e.municipioId !== filtros.municipioId) return false;
     return true;
   });
   const series = catalog.series.filter((s) => {
@@ -65,8 +61,6 @@ export function RelatorioFiltros() {
       ? catalog.edicoes
       : (Object.keys(EDICAO_LABEL) as EdicaoCode[]).map((id) => ({ id, label: EDICAO_LABEL[id] }))
   ).filter((e) => e.id);
-  const redes = catalog.redes.filter((r) => r.id);
-
   return (
     <div className="surface-panel print:hidden space-y-4 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -117,42 +111,7 @@ export function RelatorioFiltros() {
             avaliacoes.length === 0 ? "Nenhuma avaliação neste recorte" : "Selecione a avaliação"
           }
           emptyMessage="Nenhuma avaliação neste recorte."
-          municipioLabel={
-            municipios.find((m) => m.id === filtros.municipioId)?.nome ?? null
-          }
         />
-
-        <Field label="Rede">
-          <Select value={val(filtros.redeId)} onValueChange={(v) => setFiltros({ redeId: fromVal(v) })}>
-            <SelectTrigger>
-              <SelectValue placeholder="Todos" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={TODOS}>Todos</SelectItem>
-              {redes.map((r) => (
-                <SelectItem key={r.id} value={r.id}>
-                  {r.nome}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-
-        <Field label="Município">
-          <Select value={val(filtros.municipioId)} onValueChange={(v) => setFiltros({ municipioId: fromVal(v) })}>
-            <SelectTrigger>
-              <SelectValue placeholder="Todos" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={TODOS}>Todos</SelectItem>
-              {municipios.map((m) => (
-                <SelectItem key={m.id} value={m.id}>
-                  {m.nome}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
 
         <Field label="Escola">
           <Select

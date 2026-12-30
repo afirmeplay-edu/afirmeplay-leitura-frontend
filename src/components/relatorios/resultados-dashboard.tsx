@@ -54,8 +54,15 @@ const ALL = "__all__";
 const BRAND_COLOR = "#7030A0";
 const BRAND_SOFT = "#c4b0d6";
 
-function emptyFiltros(ano: number, avaliacaoId: string, edicao: EdicaoCode, escolaId: string): FiltrosRelatorio {
-  return { ano, edicao, avaliacaoId, redeId: "", municipioId: "", escolaId, serieId: "", turmaId: "", turno: "" };
+function emptyFiltros(
+  ano: number,
+  avaliacaoId: string,
+  edicao: EdicaoCode,
+  escolaId: string,
+  serieId: string,
+  turmaId: string
+): FiltrosRelatorio {
+  return { ano, edicao, avaliacaoId, redeId: "", municipioId: "", escolaId, serieId, turmaId, turno: "" };
 }
 
 /** Para a evolução no ano: a avaliação de cada edição que mais compartilha escolas com a escolhida. */
@@ -89,6 +96,8 @@ export function ResultadosDashboard() {
   const [ano, setAno] = useState<number>(new Date().getFullYear());
   const [avaliacaoId, setAvaliacaoId] = useState("");
   const [escolaId, setEscolaId] = useState("");
+  const [serieId, setSerieId] = useState("");
+  const [turmaId, setTurmaId] = useState("");
   const [relatorio, setRelatorio] = useState<RelatorioResultados | null>(null);
   const [reportLoading, setReportLoading] = useState(false);
   const [reportError, setReportError] = useState<string | null>(null);
@@ -134,6 +143,8 @@ export function ResultadosDashboard() {
         const preferred = [...EDICOES_ORDEM].reverse().map((edicao) => ofYear.find((item) => item.edicao === edicao)).find(Boolean);
         setAvaliacaoId(preferred?.id ?? "");
         setEscolaId("");
+        setSerieId("");
+        setTurmaId("");
       })
       .catch((error) => {
         if (ac.signal.aborted || axios.isCancel(error)) return;
@@ -150,6 +161,22 @@ export function ResultadosDashboard() {
     const ids = new Set(avaliacao.escolaIds);
     return catalog.escolas.filter((escola) => ids.size === 0 || ids.has(escola.id));
   }, [avaliacao, catalog.escolas]);
+  const seriesDaAvaliacao = useMemo(() => {
+    if (!avaliacao) return [];
+    const ids = new Set(avaliacao.serieIds ?? []);
+    return catalog.series.filter((serie) => serie.id && (ids.size === 0 || ids.has(serie.id)));
+  }, [avaliacao, catalog.series]);
+  const turmasDoRecorte = useMemo(() => {
+    if (!avaliacao) return [];
+    const ids = new Set(avaliacao.turmaIds ?? []);
+    return catalog.turmas.filter((turma) => {
+      if (!turma.id) return false;
+      if (ids.size && !ids.has(turma.id)) return false;
+      if (escolaId && turma.escolaId !== escolaId) return false;
+      if (serieId && turma.serieId !== serieId) return false;
+      return true;
+    });
+  }, [avaliacao, catalog.turmas, escolaId, serieId]);
 
   useEffect(() => {
     if (!canLoad || !avaliacao) {
@@ -159,7 +186,7 @@ export function ResultadosDashboard() {
     const ac = new AbortController();
     setReportLoading(true);
     setReportError(null);
-    getRelatorioResultados(emptyFiltros(ano, avaliacao.id, avaliacao.edicao, escolaId), { signal: ac.signal })
+    getRelatorioResultados(emptyFiltros(ano, avaliacao.id, avaliacao.edicao, escolaId, serieId, turmaId), { signal: ac.signal })
       .then((data) => !ac.signal.aborted && setRelatorio(data))
       .catch((error) => {
         if (ac.signal.aborted || axios.isCancel(error)) return;
@@ -168,7 +195,7 @@ export function ResultadosDashboard() {
       })
       .finally(() => !ac.signal.aborted && setReportLoading(false));
     return () => ac.abort();
-  }, [canLoad, ano, avaliacao, escolaId, reloadKey]);
+  }, [canLoad, ano, avaliacao, escolaId, serieId, turmaId, reloadKey]);
 
   useEffect(() => {
     if (!canLoad || !avaliacao) {
@@ -191,7 +218,7 @@ export function ResultadosDashboard() {
         };
         if (!alvo) return vazio;
         try {
-          const data = await getRelatorioResultados(emptyFiltros(ano, alvo.id, edicao, escolaId), { signal: ac.signal });
+          const data = await getRelatorioResultados(emptyFiltros(ano, alvo.id, edicao, escolaId, serieId, turmaId), { signal: ac.signal });
           return {
             ...vazio,
             ifl: data.indicadores?.ifl ?? null,
@@ -209,7 +236,7 @@ export function ResultadosDashboard() {
       setEvolucaoLoading(false);
     });
     return () => ac.abort();
-  }, [canLoad, ano, avaliacao, avaliacoesDoAno, escolaId, reloadKey]);
+  }, [canLoad, ano, avaliacao, avaliacoesDoAno, escolaId, serieId, turmaId, reloadKey]);
 
   useEffect(() => {
     if (!canLoad) {
@@ -254,7 +281,6 @@ export function ResultadosDashboard() {
     <PageShell>
       <PageHeader
         title="Painel de resultados"
-        description="Fluência leitora da rede: indicadores, evolução no ano, turmas e alertas pedagógicos."
         icon={BarChart3}
       >
         <Button variant="outline" asChild className="w-full sm:w-auto">
@@ -284,11 +310,13 @@ export function ResultadosDashboard() {
       ) : (
         <>
           <Card>
-            <CardContent className="grid gap-4 pt-6 sm:grid-cols-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="resultados-ano" className="text-xs text-muted-foreground">
-                  Ano
-                </Label>
+            <CardContent className="space-y-4 pt-6">
+              <p className="text-sm font-medium text-foreground">Filtros</p>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                <div className="space-y-1.5">
+                  <Label htmlFor="resultados-ano" className="text-xs text-muted-foreground">
+                    Ano
+                  </Label>
                 <Select
                   value={String(ano)}
                   onValueChange={(value) => {
@@ -297,6 +325,8 @@ export function ResultadosDashboard() {
                     const ofYear = catalog.avaliacoes.filter((item) => item.ano === next);
                     setAvaliacaoId(ofYear[ofYear.length - 1]?.id ?? "");
                     setEscolaId("");
+                    setSerieId("");
+                    setTurmaId("");
                   }}
                   disabled={catalogLoading || catalog.anos.length === 0}
                 >
@@ -328,6 +358,8 @@ export function ResultadosDashboard() {
                 onChange={(id) => {
                   setAvaliacaoId(id);
                   setEscolaId("");
+                  setSerieId("");
+                  setTurmaId("");
                 }}
                 disabled={catalogLoading || avaliacoesDoAno.length === 0}
                 placeholder={
@@ -341,7 +373,10 @@ export function ResultadosDashboard() {
                 </Label>
                 <Select
                   value={escolaId || ALL}
-                  onValueChange={(value) => setEscolaId(value === ALL ? "" : value)}
+                  onValueChange={(value) => {
+                    setEscolaId(value === ALL ? "" : value);
+                    setTurmaId("");
+                  }}
                   disabled={!avaliacao}
                 >
                   <SelectTrigger id="resultados-escola" className="h-10">
@@ -356,6 +391,54 @@ export function ResultadosDashboard() {
                     ))}
                   </SelectContent>
                 </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="resultados-serie" className="text-xs text-muted-foreground">
+                  Série
+                </Label>
+                <Select
+                  value={serieId || ALL}
+                  onValueChange={(value) => {
+                    setSerieId(value === ALL ? "" : value);
+                    setTurmaId("");
+                  }}
+                  disabled={!avaliacao}
+                >
+                  <SelectTrigger id="resultados-serie" className="h-10">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL}>Todas as séries</SelectItem>
+                    {seriesDaAvaliacao.map((serie) => (
+                      <SelectItem key={serie.id} value={serie.id}>
+                        {serie.nome}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="resultados-turma" className="text-xs text-muted-foreground">
+                  Turma
+                </Label>
+                <Select
+                  value={turmaId || ALL}
+                  onValueChange={(value) => setTurmaId(value === ALL ? "" : value)}
+                  disabled={!avaliacao}
+                >
+                  <SelectTrigger id="resultados-turma" className="h-10">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL}>Todas as turmas</SelectItem>
+                    {turmasDoRecorte.map((turma) => (
+                      <SelectItem key={turma.id} value={turma.id}>
+                        {turma.nome}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
               </div>
             </CardContent>
           </Card>
@@ -380,7 +463,7 @@ export function ResultadosDashboard() {
                 variant="featured"
                 label="IFL"
                 value={ind ? formatDecimal(ind.ifl) : "—"}
-                trend={relatorio?.escopoLabel || "Índice de fluência leitora (0 a 10)"}
+                trend={relatorio?.escopoLabel}
                 icon={BarChart3}
                 loading={reportLoading}
               />
