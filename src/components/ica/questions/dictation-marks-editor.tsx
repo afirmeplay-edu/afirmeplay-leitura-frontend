@@ -13,14 +13,17 @@ export function DictationMarkButton({
   disabled,
   onClick,
   withLabel = false,
+  hint,
 }: {
   active: boolean;
   label: string;
   disabled?: boolean;
   onClick: () => void;
   withLabel?: boolean;
+  hint?: string;
 }) {
   const spoken = label.toLowerCase();
+  const title = hint || (active ? `Não ler ${spoken} em voz alta` : `Ler ${spoken} em voz alta`);
   return (
     <Button
       type="button"
@@ -33,8 +36,8 @@ export function DictationMarkButton({
         withLabel ? "h-8 gap-1.5 text-xs" : "h-9 w-9 shrink-0",
         active && "border-amber-500 bg-amber-50 text-amber-900 hover:bg-amber-100"
       )}
-      title={active ? `Não ler ${spoken} em voz alta` : `Ler ${spoken} em voz alta`}
-      aria-label={active ? `Não ler ${spoken} em voz alta` : `Ler ${spoken} em voz alta`}
+      title={title}
+      aria-label={title}
     >
       <Megaphone className={withLabel ? "h-3.5 w-3.5" : "h-4 w-4"} aria-hidden />
       {withLabel ? label : null}
@@ -61,7 +64,7 @@ export function DictationMarksEditor({
 }: DictationMarksEditorProps) {
   const marks = normalizeDictationMarks(value);
 
-  function toggleBoolean(field: "title" | "statement" | "support") {
+  function toggleBoolean(field: "title" | "statement" | "support" | "text") {
     onChange({ ...marks, [field]: !marks[field] });
   }
 
@@ -94,6 +97,14 @@ export function DictationMarksEditor({
         {toggle(marks.title, "Nome", () => toggleBoolean("title"))}
         {toggle(marks.statement, "Enunciado", () => toggleBoolean("statement"))}
         {toggle(marks.support, "Apoio", () => toggleBoolean("support"))}
+        <DictationMarkButton
+          active={marks.text === true}
+          label="Texto"
+          disabled={disabled}
+          onClick={() => toggleBoolean("text")}
+          withLabel
+          hint="O aplicador lê o texto em voz alta"
+        />
         {Array.from({ length: imageCount }, (_, index) =>
           toggle(marks.images.includes(index), `Imagem ${index + 1}`, () => toggleImage(index))
         )}

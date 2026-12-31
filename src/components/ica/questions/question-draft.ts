@@ -6,6 +6,8 @@ import type {
   BankQuestionType,
   CreateBankQuestionPayload,
   DictationMarks,
+  QuestionPrintPreviewMode,
+  QuestionPrintPreviewPayload,
   UpdateBankQuestionPayload,
 } from "@/lib/api/afirme-reading/types";
 import { hasDictationMarks, normalizeDictationMarks } from "@/lib/ica/dictation-marks";
@@ -294,6 +296,36 @@ export function buildCreatePayload(draft: QuestionDraft): CreateBankQuestionPayl
   const topics = splitTopics(draft.topics);
   if (topics.length) payload.topics = topics;
   if (draft.solution.trim()) payload.formattedSolution = buildQuestionHtml(draft.solution.trim());
+  return payload;
+}
+
+/** Rascunho para a folha impressa. Não exige disciplina, série nem gabarito: isso não sai no papel. */
+export function buildPrintPreviewPayload(
+  draft: QuestionDraft,
+  mode: QuestionPrintPreviewMode,
+  questionId?: string
+): QuestionPrintPreviewPayload | null {
+  const text = statementTextForApi(draft);
+  if (!text) return null;
+  const payload: QuestionPrintPreviewPayload = {
+    mode,
+    title: draft.title.trim(),
+    text,
+    formattedText: toStoredQuestionHtml(draft.statementHtml),
+    type: draft.type,
+  };
+  if (questionId) payload.id = questionId;
+  if (draft.type === "multipleChoice") payload.options = draft.options.map(toOptionPayload);
+  if (draft.type === "dictation") {
+    payload.stimulus = draft.stimulus;
+    if (draft.stimulus === "word" && draft.dictatedWord.trim()) payload.dictatedWord = draft.dictatedWord.trim();
+    if (draft.stimulus === "image" && draft.imageDescription.trim()) {
+      payload.imageDescription = draft.imageDescription.trim();
+    }
+  }
+  const marks = payloadDictation(draft);
+  if (hasDictationMarks(marks)) payload.dictationMarks = marks;
+  if (draft.secondStatement.trim()) payload.secondStatement = draft.secondStatement.trim();
   return payload;
 }
 

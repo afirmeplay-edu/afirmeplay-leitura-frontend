@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent } from "react";
-import { ImagePlus, Loader2 } from "lucide-react";
+import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent } from "react";
+import { AlignCenter, AlignJustify, AlignLeft, ImagePlus, Loader2, Pilcrow, WandSparkles } from "lucide-react";
 import {
   QUESTION_IMAGE_ACCEPT,
   QUESTION_IMAGE_DROP_ERROR,
@@ -14,6 +14,86 @@ import {
 } from "@/lib/ica/image-file";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+
+type AlignChoice = "auto" | "left" | "center" | "justify" | "verso";
+
+const ALIGN_BUTTONS: Array<{ id: AlignChoice; label: string; icon: typeof AlignLeft }> = [
+  { id: "auto", label: "Automático", icon: WandSparkles },
+  { id: "left", label: "Esquerda", icon: AlignLeft },
+  { id: "center", label: "Centralizar", icon: AlignCenter },
+  { id: "justify", label: "Justificar", icon: AlignJustify },
+  { id: "verso", label: "Versos", icon: Pilcrow },
+];
+
+function blockAlign(block: HTMLElement | null): AlignChoice {
+  if (!block) return "auto";
+  if (block.classList.contains("verso")) return "verso";
+  const align = block.style.textAlign;
+  if (align === "left" || align === "center" || align === "justify") return align;
+  return "auto";
+}
+
+function asParagraph(block: HTMLElement): HTMLParagraphElement {
+  if (block.tagName === "P") return block as HTMLParagraphElement;
+  const paragraph = document.createElement("p");
+  while (block.firstChild) paragraph.appendChild(block.firstChild);
+  block.replaceWith(paragraph);
+  return paragraph;
+}
+
+function closestBlock(editor: HTMLElement, node: Node | null): HTMLElement | null {
+  let current: Node | null = node;
+  while (current && current !== editor) {
+    if (current instanceof HTMLElement && current.parentElement === editor && /^(P|DIV)$/.test(current.tagName)) {
+      return current;
+    }
+    current = current.parentNode;
+  }
+  return null;
+}
+
+function selectedBlocks(editor: HTMLElement, range: Range | null): HTMLElement[] {
+  const blocks = Array.from(editor.children).filter((node): node is HTMLElement => node instanceof HTMLElement);
+  if (range) {
+    const hit = blocks.filter((block) => range.intersectsNode(block));
+    if (hit.length) return hit;
+    const fromCursor = closestBlock(editor, range.startContainer);
+    if (fromCursor) return [fromCursor];
+  }
+  if (!blocks.length && (editor.textContent ?? "").trim()) {
+    const paragraph = document.createElement("p");
+    while (editor.firstChild) paragraph.appendChild(editor.firstChild);
+    editor.appendChild(paragraph);
+    return [paragraph];
+  }
+  return [];
+}
+
+function applyAlign(paragraph: HTMLParagraphElement, choice: AlignChoice) {
+  if (choice === "verso") {
+    paragraph.classList.add("verso");
+    paragraph.style.removeProperty("text-align");
+    if (!paragraph.getAttribute("style")) paragraph.removeAttribute("style");
+    return;
+  }
+  paragraph.classList.remove("verso");
+  if (!paragraph.className) paragraph.removeAttribute("class");
+  if (choice === "auto") {
+    paragraph.style.removeProperty("text-align");
+    if (!paragraph.getAttribute("style")) paragraph.removeAttribute("style");
+    return;
+  }
+  paragraph.setAttribute("style", `text-align: ${choice}`);
+}
+
+/** O navegador às vezes cria <div> sem atributo. Vira <p> sem mexer em bloco antigo com atributo. */
+function paragraphsFromBareDivs(editor: HTMLElement) {
+  Array.from(editor.children).forEach((child) => {
+    if (!(child instanceof HTMLDivElement) || child.attributes.length) return;
+    asParagraph(child);
+  });
+}
 
 interface StatementEditorProps {
   id: string;
@@ -45,6 +125,8 @@ export function StatementEditor({
   const processingRef = useRef(false);
   const [processing, setProcessing] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [align, setAlign] = useState<AlignChoice>("auto");
+  const toolbarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const editor = editorRef.current;
@@ -61,7 +143,58 @@ export function StatementEditor({
   }
 
   function emit() {
-    onChange(editorRef.current?.innerHTML ?? "");
+    const editor = editorRef.current;
+    if (editor) paragraphsFromBareDivs(editor);
+    onChange(editor?.innerHTML ?? "");
+    refreshAlign();
+  }
+
+  function refreshAlign() {
+    const editor = editorRef.current;
+    const selection = window.getSelection();
+    if (!editor || !selection || selection.rangeCount === 0 || !editor.contains(selection.anchorNode)) {
+      return;
+    }
+    setAlign(blockAlign(closestBlock(editor, selection.anchorNode)));
+  }
+
+  function applyParagraphSeparator() {
+    try {
+      document.execCommand("defaultParagraphSeparator", false, "p");
+    } catch {
+      /* o navegador pode recusar o comando; o emit ainda normaliza <div> sem atributo */
+    }
+  }
+
+  function applyChoice(choice: AlignChoice) {
+    const editor = editorRef.current;
+    if (!editor || disabled || processing) return;
+    editor.focus();
+    applyParagraphSeparator();
+    const selection = window.getSelection();
+    const range = rangeRef.current;
+    if (selection && range && editor.contains(range.startContainer)) {
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    const current = selection && selection.rangeCount ? selection.getRangeAt(0) : range;
+    selectedBlocks(editor, current).forEach((block) => applyAlign(asParagraph(block), choice));
+    rememberRange();
+    emit();
+  }
+
+  function onToolbarKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "Home" && event.key !== "End") return;
+    const buttons = Array.from(toolbarRef.current?.querySelectorAll<HTMLButtonElement>("button") ?? []);
+    if (!buttons.length) return;
+    const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    event.preventDefault();
+    const next =
+      event.key === "Home" ? 0
+      : event.key === "End" ? buttons.length - 1
+      : event.key === "ArrowRight" ? (index + 1) % buttons.length
+      : (index - 1 + buttons.length) % buttons.length;
+    buttons[next]?.focus();
   }
 
   function setBusy(next: boolean) {
@@ -247,7 +380,45 @@ export function StatementEditor({
 
   return (
     <div className="space-y-2">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <TooltipProvider delayDuration={200}>
+          <div
+            ref={toolbarRef}
+            role="toolbar"
+            aria-label="Alinhamento do parágrafo"
+            className="flex flex-wrap gap-1"
+            onKeyDown={onToolbarKeyDown}
+          >
+            {ALIGN_BUTTONS.map((item) => {
+              const Icon = item.icon;
+              const pressed = align === item.id;
+              return (
+                <Tooltip key={item.id}>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      variant={pressed ? "default" : "outline"}
+                      size="icon"
+                      className="h-9 w-9"
+                      title={item.label}
+                      aria-label={item.label}
+                      aria-pressed={pressed}
+                      disabled={locked}
+                      onMouseDown={(event) => {
+                        event.preventDefault();
+                        rememberRange();
+                      }}
+                      onClick={() => applyChoice(item.id)}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>{item.label}</TooltipContent>
+                </Tooltip>
+              );
+            })}
+          </div>
+        </TooltipProvider>
         <input
           ref={fileRef}
           type="file"
@@ -288,9 +459,19 @@ export function StatementEditor({
         contentEditable={locked ? "false" : "true"}
         suppressContentEditableWarning
         data-placeholder={placeholder}
+        onFocus={() => {
+          applyParagraphSeparator();
+          refreshAlign();
+        }}
         onInput={emit}
-        onKeyUp={rememberRange}
-        onMouseUp={rememberRange}
+        onKeyUp={() => {
+          rememberRange();
+          refreshAlign();
+        }}
+        onMouseUp={() => {
+          rememberRange();
+          refreshAlign();
+        }}
         onPaste={handlePaste}
         onDragOver={(event) => {
           event.preventDefault();

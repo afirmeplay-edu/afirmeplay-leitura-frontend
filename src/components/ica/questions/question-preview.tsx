@@ -55,7 +55,7 @@ export function QuestionPreview({ question, showAnswer = true, showMeta = true, 
             <div className="min-w-0 flex-1">
               <QuestionHtml html={question.formattedText} fallbackText={question.text} />
             </div>
-            {marks.statement ? <Mark label="Enunciado" /> : null}
+            {marks.statement || marks.text ? <Mark label={marks.text ? "Texto" : "Enunciado"} /> : null}
           </div>
         ) : (
           <p className="text-muted-foreground">O enunciado aparece aqui.</p>

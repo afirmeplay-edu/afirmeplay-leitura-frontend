@@ -9,6 +9,7 @@ import type {
   QuestionDocxImportCommitResult,
   QuestionDocxImportPreview,
   DictationMarks,
+  QuestionPrintPreviewPayload,
   UpdateBankQuestionPayload,
 } from "@/lib/api/afirme-reading/types";
 
@@ -102,6 +103,15 @@ export async function createBankQuestion(payload: CreateBankQuestionPayload) {
 /** PUT parcial: só os campos alterados; `options`, se enviado, substitui a lista inteira. */
 export async function updateBankQuestion(id: string, payload: UpdateBankQuestionPayload) {
   const { data } = await afirmeReadingApi.put<BankQuestion>(`/questions/${id}`, payload);
+  return data;
+}
+
+/** Prévia da folha impressa do rascunho. Não grava a questão. */
+export async function previewQuestionPrint(
+  payload: QuestionPrintPreviewPayload,
+  config?: Pick<AxiosRequestConfig, "signal">
+) {
+  const { data } = await afirmeReadingApi.post<{ html: string }>("/questions/print-preview", payload, config);
   return data;
 }
 

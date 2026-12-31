@@ -4,6 +4,7 @@ export const EMPTY_DICTATION_MARKS: DictationMarks = {
   title: false,
   statement: false,
   support: false,
+  text: false,
   images: [],
   options: [],
 };
@@ -30,6 +31,7 @@ export function normalizeDictationMarks(value: Partial<DictationMarks> | null | 
     title: value?.title === true,
     statement: value?.statement === true,
     support: value?.support === true,
+    text: value?.text === true,
     images: uniqueNumbers(value?.images),
     options: uniqueLetters(value?.options),
   };
@@ -37,5 +39,5 @@ export function normalizeDictationMarks(value: Partial<DictationMarks> | null | 
 
 export function hasDictationMarks(value: Partial<DictationMarks> | null | undefined) {
   const marks = normalizeDictationMarks(value);
-  return marks.title || marks.statement || marks.support || marks.images.length > 0 || marks.options.length > 0;
+  return marks.title || marks.statement || marks.support || marks.text || marks.images.length > 0 || marks.options.length > 0;
 }
