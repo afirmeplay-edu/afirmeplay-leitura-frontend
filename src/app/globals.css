@@ -452,6 +452,13 @@ body:has(.login-layout) {
     @apply my-1.5;
   }
 
+  .question-html p.verso {
+    display: table;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: left;
+  }
+
   .question-html img {
     @apply my-2 h-auto max-h-80 max-w-full rounded-lg border object-contain;
   }

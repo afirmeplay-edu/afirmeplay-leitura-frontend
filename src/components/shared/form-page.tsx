@@ -25,6 +25,8 @@ interface FormPageProps {
   onCancel?: () => void;
   /** Coluna lateral no desktop (ex.: pré-visualização). */
   aside?: ReactNode;
+  /** Só a tela de questão pede a coluna mais larga da folha impressa. */
+  asideSize?: "default" | "wide";
   notice?: ReactNode;
   footerHint?: ReactNode;
   /** `true`: os filhos montam os próprios cards. */
@@ -46,6 +48,7 @@ export function FormPage({
   hideSubmit = false,
   onCancel,
   aside,
+  asideSize = "default",
   notice,
   footerHint,
   bare = false,
@@ -113,7 +116,14 @@ export function FormPage({
       </PageHeader>
       {notice}
       {aside ? (
-        <div className={cn("grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,400px)] lg:items-start")}>
+        <div
+          className={cn(
+            "grid gap-6 lg:items-start",
+            asideSize === "wide"
+              ? "lg:grid-cols-[minmax(0,1fr)_minmax(420px,560px)]"
+              : "lg:grid-cols-[minmax(0,1fr)_minmax(300px,400px)]"
+          )}
+        >
           {form}
           <aside className="min-w-0 lg:sticky lg:top-2">{aside}</aside>
         </div>

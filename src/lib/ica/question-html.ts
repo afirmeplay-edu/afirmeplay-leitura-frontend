@@ -18,12 +18,36 @@ export function resolveQuestionAssetUrl(src: string | null | undefined): string 
   return null;
 }
 
+const ALLOWED_TEXT_ALIGN = new Set(["left", "center", "right", "justify"]);
+
+/** Mantém só text-align permitido. Qualquer outra propriedade some. */
+export function allowedTextAlignStyle(style: string | null | undefined): string | null {
+  if (!style) return null;
+  for (const part of style.split(";")) {
+    const [rawName, ...rest] = part.split(":");
+    if (!rawName || rest.length === 0) continue;
+    if (rawName.trim().toLowerCase() !== "text-align") continue;
+    const value = rest.join(":").trim().toLowerCase();
+    if (ALLOWED_TEXT_ALIGN.has(value)) return `text-align: ${value}`;
+  }
+  return null;
+}
+
 let hooksInstalled = false;
 
 function installHooks() {
   if (hooksInstalled) return;
   hooksInstalled = true;
   DOMPurify.addHook("afterSanitizeAttributes", (node) => {
+    if (!(node instanceof Element)) return;
+    const align = allowedTextAlignStyle(node.getAttribute("style"));
+    if (align) node.setAttribute("style", align);
+    else node.removeAttribute("style");
+    const classes = (node.getAttribute("class") ?? "").split(/\s+/).filter(Boolean);
+    if (classes.includes("verso")) node.setAttribute("class", "verso");
+    else node.removeAttribute("class");
+    node.removeAttribute("align");
+    node.removeAttribute("onclick");
     if (node.tagName === "IMG") {
       const resolved = resolveQuestionAssetUrl(node.getAttribute("src"));
       if (!resolved) {
@@ -49,7 +73,6 @@ export function sanitizeQuestionHtml(html: string | null | undefined): string | 
   const clean = DOMPurify.sanitize(html, {
     USE_PROFILES: { html: true },
     FORBID_TAGS: ["style", "form", "input", "button", "textarea", "select", "iframe", "object", "embed"],
-    FORBID_ATTR: ["style"],
     ALLOW_DATA_ATTR: false,
   });
   return clean.trim() ? clean : null;
@@ -76,7 +99,10 @@ export function editorHtmlFromStored(html: string | null | undefined) {
   return (html ?? "").replace(/src=(["'])\/questions\//gi, "src=$1/api/questions/");
 }
 
-/** Tira o prefixo `/api` antes de gravar, no mesmo formato do Afirme Play. */
+/**
+ * Tira o prefixo `/api` antes de gravar, no mesmo formato do Afirme Play.
+ * Não reescreve `<div>` antigo: abrir e salvar sem mexer no alinhamento preserva o HTML.
+ */
 export function toStoredQuestionHtml(html: string | null | undefined) {
   return (html ?? "").replace(/src=(["'])\/api\/questions\//gi, "src=$1/questions/");
 }

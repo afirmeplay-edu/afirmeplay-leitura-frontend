@@ -41,11 +41,13 @@ import { QuestionOptionsEditor } from "@/components/ica/questions/question-optio
 import { StatementEditor } from "@/components/ica/questions/statement-editor";
 import { DictationMarkButton } from "@/components/ica/questions/dictation-marks-editor";
 import { QuestionPreview } from "@/components/ica/questions/question-preview";
+import { QuestionPrintPreview } from "@/components/ica/questions/question-print-preview";
 import { OriginBadge, ScopeBadge } from "@/components/ica/questions/question-badges";
 import { FormPage } from "@/components/shared/form-page";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -150,7 +152,7 @@ export function QuestionForm({ mode, question, initialType, onSaved }: QuestionF
     }
   }, []);
 
-  function flipDictation(field: "title" | "statement" | "support") {
+  function flipDictation(field: "title" | "statement" | "support" | "text") {
     patch({ dictation: { ...draft.dictation, [field]: !draft.dictation[field] } });
   }
 
@@ -375,6 +377,7 @@ export function QuestionForm({ mode, question, initialType, onSaved }: QuestionF
         submitting={saving}
         submitDisabled={(!isCreate && !dirty) || processingImages > 0}
         bare
+        asideSize="wide"
         notice={
           question ? (
             <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -388,10 +391,21 @@ export function QuestionForm({ mode, question, initialType, onSaved }: QuestionF
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base">Pré-visualização</CardTitle>
-              <CardDescription>Como a questão aparece, com o gabarito destacado.</CardDescription>
+              <CardDescription>Folha impressa da prova e resumo com o gabarito.</CardDescription>
             </CardHeader>
             <CardContent>
-              <QuestionPreview question={preview} />
+              <Tabs defaultValue="folha">
+                <TabsList aria-label="Tipo de pré-visualização">
+                  <TabsTrigger value="folha">Folha impressa</TabsTrigger>
+                  <TabsTrigger value="gabarito">Resumo com gabarito</TabsTrigger>
+                </TabsList>
+                <TabsContent value="folha">
+                  <QuestionPrintPreview draft={draft} questionId={question?.id} />
+                </TabsContent>
+                <TabsContent value="gabarito">
+                  <QuestionPreview question={preview} />
+                </TabsContent>
+              </Tabs>
             </CardContent>
           </Card>
         }
@@ -465,12 +479,22 @@ export function QuestionForm({ mode, question, initialType, onSaved }: QuestionF
             <div className="space-y-2" data-field="text">
               <div className="flex items-center justify-between gap-2">
                 <Label htmlFor="questao-enunciado">Enunciado *</Label>
-                <DictationMarkButton
-                  active={draft.dictation.statement}
-                  label="o enunciado"
-                  disabled={busy}
-                  onClick={() => flipDictation("statement")}
-                />
+                <div className="flex items-center gap-1.5">
+                  <DictationMarkButton
+                    active={draft.dictation.statement}
+                    label="o enunciado"
+                    disabled={busy}
+                    onClick={() => flipDictation("statement")}
+                  />
+                  <DictationMarkButton
+                    active={draft.dictation.text === true}
+                    label="Texto"
+                    disabled={busy}
+                    onClick={() => flipDictation("text")}
+                    withLabel
+                    hint="O aplicador lê o texto em voz alta"
+                  />
+                </div>
               </div>
               <StatementEditor
                 id="questao-enunciado"

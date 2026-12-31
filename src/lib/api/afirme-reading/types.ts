@@ -656,6 +656,8 @@ export interface DictationMarks {
   title: boolean;
   statement: boolean;
   support: boolean;
+  /** Opcional: o aplicador lê o texto de leitura dentro do enunciado. */
+  text?: boolean;
   images: number[];
   options: string[];
 }
@@ -766,6 +768,25 @@ export interface CreateBankQuestionPayload {
 export type UpdateBankQuestionPayload = {
   [K in keyof CreateBankQuestionPayload]?: CreateBankQuestionPayload[K] | null;
 };
+
+export type QuestionPrintPreviewMode = "student" | "applicator";
+
+/** Rascunho da folha impressa. Os campos de cadastro bastam; disciplina e série não entram na folha. */
+export interface QuestionPrintPreviewPayload {
+  mode: QuestionPrintPreviewMode;
+  type: BankQuestionType;
+  text: string;
+  id?: string;
+  number?: number;
+  title?: string;
+  formattedText?: string;
+  secondStatement?: string;
+  stimulus?: DictationStimulus;
+  dictatedWord?: string;
+  imageDescription?: string;
+  options?: BankQuestionOptionPayload[];
+  dictationMarks?: DictationMarks | null;
+}
 
 /* ---------------------------------------------------------------------------------------------------------
  * Avaliação escrita do ICA — `/afirme-reading/written-tests` (written_test_service.py).
